@@ -1,356 +1,395 @@
 
 <script setup>
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
 
-const fullName = ref('')
-const email = ref('')
-const phone = ref('')
-const password = ref('')
-const confirmPassword = ref('')
-const agreeTerms = ref(false)
-const showPassword = ref(false)
+const invitations = ref(
+  Array.from({ length: 5 }, () => ({
+    name: '',
+    contact: '',
+  }))
+)
 
-function register() {
-  if (password.value !== confirmPassword.value) {
-    alert('كلمتا المرور غير متطابقتين.')
+const submitted = ref(false)
+const error = ref('')
+
+function submitRequest() {
+  error.value = ''
+
+  const incomplete = invitations.value.some(
+    person => !person.name.trim() || !person.contact.trim()
+  )
+
+  if (incomplete) {
+    error.value = 'يرجى إدخال بيانات الأشخاص الخمسة.'
     return
   }
 
-  alert('سيتم ربط إنشاء الحساب بنظام التسجيل في المرحلة القادمة.')
+  submitted.value = true
 }
 </script>
 
 <template>
-  <main class="register-page" dir="rtl">
-    <header class="register-header">
-      <RouterLink to="/" class="logo">TRI<span>VA</span></RouterLink>
-      <RouterLink to="/" class="home-link">العودة إلى الرئيسية</RouterLink>
+  <main class="invitation-page" dir="rtl">
+    <header class="topbar">
+      <RouterLink to="/" class="logo">TRIVA</RouterLink>
+      <RouterLink to="/dashboard" class="back-link">
+        العودة إلى لوحة التحكم
+      </RouterLink>
     </header>
 
-    <section class="register-container">
-      <div class="register-intro">
-        <span class="intro-label">انضم إلى TRIVA</span>
-        <h1>ابدأ رحلتك مع <span>TRIVA</span></h1>
+    <section class="page-content">
+      <div class="intro">
+        <span class="eyebrow">برنامج TRIVA</span>
+        <h1>طلب الدعوات</h1>
         <p>
-          أنشئ حسابك لمتابعة اشتراكك واختيار هاتفك
-          ومراجعة تفاصيل الدفعات والدعوات.
+          أنت على بُعد خطوة من مشاركة تجربة TRIVA مع خمسة أشخاص.
+          أدخل بيانات المدعوين لإرسال طلبك.
         </p>
       </div>
 
-      <div class="register-card">
-        <div class="card-heading">
-          <h2>إنشاء حساب جديد</h2>
-          <p>أدخل بياناتك لإنشاء حساب TRIVA</p>
+      <div class="stats">
+        <div class="stat-card">
+          <span>الدعوات المتاحة</span>
+          <strong>05</strong>
         </div>
 
-        <form @submit.prevent="register">
-          <div class="form-group">
-            <label for="fullName">الاسم الكامل</label>
-            <input
-              id="fullName"
-              v-model="fullName"
-              type="text"
-              placeholder="أدخل اسمك الكامل"
-              autocomplete="name"
-              required
-            />
+        <div class="stat-card">
+          <span>عدد المدعوين</span>
+          <strong>05</strong>
+        </div>
+      </div>
+
+      <div class="form-card" v-if="!submitted">
+        <div class="card-heading">
+          <h2>بيانات المدعوين</h2>
+          <span>5 دعوات</span>
+        </div>
+
+        <div
+          v-for="(person, index) in invitations"
+          :key="index"
+          class="person-card"
+        >
+          <div class="person-heading">
+            <span class="number">{{ index + 1 }}</span>
+            <h3>الشخص المدعو {{ index + 1 }}</h3>
           </div>
 
-          <div class="form-group">
-            <label for="email">البريد الإلكتروني</label>
-            <input
-              id="email"
-              v-model="email"
-              type="email"
-              placeholder="example@email.com"
-              autocomplete="email"
-              required
-            />
-          </div>
+          <label :for="`name-${index}`">الاسم الكامل</label>
+          <input
+            :id="`name-${index}`"
+            v-model="person.name"
+            type="text"
+            placeholder="أدخل الاسم الكامل"
+          />
 
-          <div class="form-group">
-            <label for="phone">رقم الهاتف</label>
-            <input
-              id="phone"
-              v-model="phone"
-              type="tel"
-              placeholder="أدخل رقم هاتفك"
-              autocomplete="tel"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="password">كلمة المرور</label>
-            <div class="password-wrapper">
-              <input
-                id="password"
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="أنشئ كلمة مرور"
-                autocomplete="new-password"
-                minlength="8"
-                required
-              />
-              <button
-                type="button"
-                class="show-password"
-                @click="showPassword = !showPassword"
-              >
-                {{ showPassword ? 'إخفاء' : 'إظهار' }}
-              </button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="confirmPassword">تأكيد كلمة المرور</label>
-            <input
-              id="confirmPassword"
-              v-model="confirmPassword"
-              type="password"
-              placeholder="أعد إدخال كلمة المرور"
-              autocomplete="new-password"
-              minlength="8"
-              required
-            />
-          </div>
-
-          <label class="terms">
-            <input v-model="agreeTerms" type="checkbox" required />
-            <span>أوافق على شروط وأحكام TRIVA وسياسة الخصوصية.</span>
+          <label :for="`contact-${index}`">
+            رقم الهاتف أو البريد الإلكتروني
           </label>
+          <input
+            :id="`contact-${index}`"
+            v-model="person.contact"
+            type="text"
+            placeholder="أدخل رقم الهاتف أو البريد الإلكتروني"
+          />
+        </div>
 
-          <button type="submit" class="register-button">
-            إنشاء الحساب
-          </button>
-        </form>
+        <div v-if="error" class="error-message">
+          {{ error }}
+        </div>
 
-        <p class="login-prompt">
-          لديك حساب بالفعل؟
-          <RouterLink to="/sign-in">تسجيل الدخول</RouterLink>
+        <div class="notice">
+          <span>ⓘ</span>
+          سيتم مراجعة طلبك والتحقق من أهليتك قبل إصدار الدعوات.
+        </div>
+
+        <button class="submit-button" @click="submitRequest">
+          إرسال طلب الدعوات
+        </button>
+
+        <p class="disclaimer">
+          هذه نسخة تجريبية. لن يتم إرسال البيانات إلى خادم حالياً.
         </p>
+      </div>
+
+      <div v-else class="success-card">
+        <div class="success-icon">✓</div>
+        <h2>تم تجهيز طلبك بنجاح</h2>
+        <p>
+          تم تسجيل بيانات المدعوين في هذه النسخة التجريبية.
+          سيتم ربط الطلب بقاعدة البيانات لاحقاً.
+        </p>
+        <RouterLink to="/dashboard" class="submit-button">
+          العودة إلى لوحة التحكم
+        </RouterLink>
       </div>
     </section>
 
-    <footer class="register-footer">
-      © {{ new Date().getFullYear() }} TRIVA. جميع الحقوق محفوظة.
+    <footer>
+      © 2026 TRIVA. جميع الحقوق محفوظة.
     </footer>
   </main>
 </template>
 
 <style scoped>
-.register-page {
-  min-height: 100vh;
-  background: #f5f6fa;
-  color: #14213b;
-  font-family: inherit;
-}
-
-.register-header {
-  height: 80px;
-  padding: 0 7%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: white;
-  border-bottom: 1px solid #eceef3;
-}
-
-.logo {
-  font-size: 29px;
-  font-weight: 900;
-  color: #14213b;
-  text-decoration: none;
-}
-
-.logo span,
-.register-intro h1 span {
-  color: #c4a05a;
-}
-
-.home-link {
-  color: #14213b;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-.register-container {
-  width: min(850px, 92%);
-  margin: 45px auto;
-}
-
-.register-intro {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.intro-label {
-  display: inline-block;
-  padding: 9px 17px;
-  border-radius: 30px;
-  background: #f0e9da;
-  color: #a88645;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.register-intro h1 {
-  margin: 17px 0 10px;
-  font-size: 34px;
-}
-
-.register-intro p {
-  color: #788397;
-  line-height: 1.9;
-}
-
-.register-card {
-  max-width: 570px;
-  margin: auto;
-  padding: 38px;
-  background: white;
-  border: 1px solid #eceef3;
-  border-radius: 16px;
-  box-shadow: 0 15px 45px #17243b10;
-}
-
-.card-heading {
-  text-align: center;
-  margin-bottom: 28px;
-}
-
-.card-heading h2 {
-  font-size: 24px;
-  margin-bottom: 9px;
-}
-
-.card-heading p {
-  color: #8991a0;
-  font-size: 14px;
-}
-
-.form-group {
-  margin-bottom: 19px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 9px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.form-group input {
-  width: 100%;
-  height: 51px;
-  padding: 0 14px;
-  border: 1px solid #e0e4eb;
-  border-radius: 8px;
-  background: #fafbfc;
-  color: #14213b;
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
+* {
   box-sizing: border-box;
 }
 
-.form-group input:focus {
-  border-color: #c4a05a;
-  box-shadow: 0 0 0 3px #c4a05a20;
+.invitation-page {
+  min-height: 100vh;
+  background: #f5f6f8;
+  color: #17263e;
+  font-family: 'Cairo', sans-serif;
 }
 
-.password-wrapper {
-  position: relative;
-}
-
-.password-wrapper input {
-  padding-left: 65px;
-}
-
-.show-password {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: transparent;
-  color: #a4864d;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.terms {
+.topbar {
+  height: 78px;
+  background: white;
+  padding: 0 8%;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 23px 0;
-  color: #687387;
-  font-size: 13px;
-  line-height: 1.8;
-  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e9edf2;
 }
 
-.terms input {
-  margin-top: 5px;
-  accent-color: #c4a05a;
+.logo {
+  font-size: 28px;
+  font-weight: 900;
+  color: #e87924;
+  text-decoration: none;
+  letter-spacing: 2px;
 }
 
-.register-button {
-  width: 100%;
-  height: 54px;
-  border: none;
-  border-radius: 8px;
-  background: #14213b;
-  color: white;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.register-button:hover {
-  background: #c09b53;
-}
-
-.login-prompt {
-  margin-top: 25px;
-  text-align: center;
-  color: #788397;
+.back-link {
+  color: #17263e;
+  text-decoration: none;
   font-size: 14px;
 }
 
-.login-prompt a {
-  color: #a88645;
-  font-weight: 700;
-  text-decoration: none;
+.page-content {
+  width: min(760px, 92%);
+  margin: 55px auto;
 }
 
-.register-footer {
+.intro {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: #e87924;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.intro h1 {
+  font-size: 36px;
+  margin: 8px 0;
+  font-weight: 900;
+}
+
+.intro p {
+  color: #687386;
+  line-height: 1.9;
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 14px;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #e9edf2;
+}
+
+.stat-card span {
+  color: #687386;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  color: #e87924;
+  font-size: 30px;
+}
+
+.form-card,
+.success-card {
+  background: white;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 8px 30px rgba(20, 36, 59, 0.05);
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.card-heading h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.card-heading span {
+  color: #e87924;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.person-card {
+  padding: 20px;
+  border: 1px solid #e9edf2;
+  border-radius: 13px;
+  margin-bottom: 15px;
+}
+
+.person-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.person-heading h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.number {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #fff0e5;
+  color: #e87924;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 13px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dfe4eb;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #e87924;
+  box-shadow: 0 0 0 3px rgba(232, 121, 36, 0.1);
+}
+
+.notice {
+  background: #fff7ed;
+  color: #92501e;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+
+.submit-button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: #e87924;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
   text-align: center;
-  color: #9299a7;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.submit-button:hover {
+  background: #cf681b;
+}
+
+.error-message {
+  color: #b42318;
+  background: #fef3f2;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.disclaimer {
+  color: #98a2b3;
+  text-align: center;
+  font-size: 11px;
+  margin: 14px 0 0;
+}
+
+.success-card {
+  text-align: center;
+  padding: 45px 28px;
+}
+
+.success-icon {
+  background: #dcfce7;
+  color: #16a34a;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  font-size: 30px;
+}
+
+.success-card p {
+  color: #687386;
+  line-height: 1.9;
+  margin-bottom: 25px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #98a2b3;
   font-size: 12px;
 }
 
 @media (max-width: 600px) {
-  .register-header {
+  .topbar {
     padding: 0 5%;
   }
 
-  .register-container {
-    margin: 30px auto;
+  .intro h1 {
+    font-size: 29px;
   }
 
-  .register-card {
-    padding: 25px 20px;
+  .form-card {
+    padding: 18px;
   }
 
-  .register-intro h1 {
-    font-size: 27px;
+  .person-card {
+    padding: 15px;
   }
 }
 </style>

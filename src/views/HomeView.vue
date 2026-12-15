@@ -88,8 +88,13 @@ const openFaq = ref(0)
         <nav class="main-nav">
           <a href="#home" class="active">الرئيسية</a>
           <a href="#how-it-works">كيف تعمل؟</a>
+          <RouterLink to="/sales-procedure" class="invitation-nav-link">آلية البيع</RouterLink>
           <a href="#plans">الباقات</a>
           <a href="#faq">الأسئلة الشائعة</a>
+          <RouterLink to="/request-invitation" class="invitation-nav-link">
+            طلب الدعوات
+          </RouterLink>
+          <RouterLink to="/dashboard" class="invitation-nav-link">لوحة التحكم</RouterLink>
           <a href="#contact">اتصل بنا</a>
         </nav>
 
@@ -309,8 +314,10 @@ const openFaq = ref(0)
         <nav>
           <a href="#home">الرئيسية</a>
           <a href="#how-it-works">كيف تعمل؟</a>
+          <RouterLink to="/sales-procedure" class="invitation-nav-link">آلية البيع</RouterLink>
           <a href="#plans">الباقات</a>
           <a href="#faq">الأسئلة الشائعة</a>
+          <RouterLink to="/request-invitation">طلب الدعوات</RouterLink>
           <a href="mailto:info@triva.com">اتصل بنا</a>
         </nav>
 
@@ -387,11 +394,18 @@ const openFaq = ref(0)
   gap: 28px;
 }
 
-.main-nav a {
+.main-nav a,
+.main-nav .invitation-nav-link {
   color: var(--navy);
   font-size: 13px;
   font-weight: 800;
   padding: 23px 0;
+  text-decoration: none;
+}
+
+.main-nav .invitation-nav-link:hover {
+  color: var(--orange);
+  border-bottom: 3px solid var(--orange);
 }
 
 .main-nav a:hover,
@@ -1067,7 +1081,8 @@ const openFaq = ref(0)
     gap: 12px;
   }
 
-  .main-nav a {
+  .main-nav a,
+  .main-nav .invitation-nav-link {
     font-size: 11px;
   }
 
@@ -1119,7 +1134,8 @@ const openFaq = ref(0)
     gap: 20px;
   }
 
-  .main-nav a {
+  .main-nav a,
+  .main-nav .invitation-nav-link {
     padding: 8px 0;
     white-space: nowrap;
   }

@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 
 import HomeView from '../views/HomeView.vue'
@@ -6,6 +5,7 @@ import SignIn from '../views/SignIn.vue'
 import Register from '../views/Register.vue'
 import MemberDashboard from '../views/MemberDashboard.vue'
 import RequestInvitation from '../views/RequestInvitation.vue'
+import SalesProcedure from '../views/SalesProcedure.vue'
 
 const routes = [
   {
@@ -32,6 +32,11 @@ const routes = [
     path: '/request-invitation',
     name: 'RequestInvitation',
     component: RequestInvitation,
+  },
+  {
+    path: '/sales-procedure',
+    name: 'SalesProcedure',
+    component: SalesProcedure,
   },
 ]
 
