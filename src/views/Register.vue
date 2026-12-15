@@ -1,0 +1,274 @@
+
+<script setup>
+import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
+
+const fullName = ref('')
+const email = ref('')
+const phone = ref('')
+const password = ref('')
+const confirmPassword = ref('')
+const agreeTerms = ref(false)
+
+function register() {
+  if (password.value !== confirmPassword.value) {
+    alert('كلمتا المرور غير متطابقتين')
+    return
+  }
+
+  alert('سيتم ربط التسجيل بنظام الحسابات لاحقاً')
+}
+</script>
+
+<template>
+  <main class="register-page" dir="rtl">
+    <header class="header">
+      <RouterLink to="/" class="logo">TRI<span>VA</span></RouterLink>
+      <RouterLink to="/" class="home-link">الرئيسية</RouterLink>
+    </header>
+
+    <section class="register-container">
+      <div class="intro">
+        <span class="eyebrow">انضم إلى TRIVA</span>
+        <h1>ابدأ رحلتك <span>مع TRIVA</span></h1>
+        <p>أنشئ حسابك لمتابعة اشتراكك وهاتفك ومدفوعاتك.</p>
+      </div>
+
+      <div class="register-card">
+        <h2>إنشاء حساب جديد</h2>
+        <p class="subtitle">أدخل بياناتك لإنشاء حسابك</p>
+
+        <form @submit.prevent="register">
+          <label for="name">الاسم الكامل</label>
+          <input
+            id="name"
+            v-model="fullName"
+            type="text"
+            placeholder="أدخل اسمك الكامل"
+            autocomplete="name"
+            required
+          />
+
+          <label for="email">البريد الإلكتروني</label>
+          <input
+            id="email"
+            v-model="email"
+            type="email"
+            placeholder="example@email.com"
+            autocomplete="email"
+            required
+          />
+
+          <label for="phone">رقم الهاتف</label>
+          <input
+            id="phone"
+            v-model="phone"
+            type="tel"
+            placeholder="أدخل رقم هاتفك"
+            autocomplete="tel"
+            required
+          />
+
+          <label for="password">كلمة المرور</label>
+          <input
+            id="password"
+            v-model="password"
+            type="password"
+            placeholder="ثمانية أحرف على الأقل"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          />
+
+          <label for="confirm">تأكيد كلمة المرور</label>
+          <input
+            id="confirm"
+            v-model="confirmPassword"
+            type="password"
+            placeholder="أعد إدخال كلمة المرور"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          />
+
+          <label class="terms">
+            <input v-model="agreeTerms" type="checkbox" required />
+            أوافق على الشروط والأحكام وسياسة الخصوصية.
+          </label>
+
+          <button type="submit" class="register-button">
+            إنشاء حساب
+          </button>
+        </form>
+
+        <p class="login-link">
+          لديك حساب بالفعل؟
+          <RouterLink to="/sign-in">تسجيل الدخول</RouterLink>
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      © {{ new Date().getFullYear() }} TRIVA. جميع الحقوق محفوظة.
+    </footer>
+  </main>
+</template>
+
+<style scoped>
+.register-page {
+  min-height: 100vh;
+  background: #f5f6fa;
+  color: #14213b;
+  font-family: inherit;
+}
+
+.header {
+  height: 80px;
+  padding: 0 7%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  color: #14213b;
+  font-size: 30px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.logo span,
+.intro h1 span {
+  color: #c4a05a;
+}
+
+.home-link {
+  color: #14213b;
+  text-decoration: none;
+}
+
+.register-container {
+  width: min(570px, 92%);
+  margin: 45px auto;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: #a88645;
+  font-weight: 700;
+}
+
+.intro h1 {
+  font-size: 32px;
+  margin: 15px 0 8px;
+}
+
+.intro p,
+.subtitle {
+  color: #8991a0;
+  line-height: 1.8;
+}
+
+.register-card {
+  background: white;
+  padding: 35px;
+  border-radius: 16px;
+  border: 1px solid #e8eaf0;
+  box-shadow: 0 12px 40px #17243b10;
+}
+
+.register-card h2 {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+form > label:not(.terms) {
+  display: block;
+  margin: 17px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+form > input {
+  width: 100%;
+  height: 49px;
+  padding: 0 13px;
+  border: 1px solid #e0e4eb;
+  border-radius: 8px;
+  background: #fafbfc;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+form > input:focus {
+  outline: 2px solid #c4a05a55;
+  border-color: #c4a05a;
+}
+
+.terms {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0;
+  color: #687387;
+  font-size: 13px;
+}
+
+.terms input {
+  accent-color: #c4a05a;
+}
+
+.register-button {
+  width: 100%;
+  height: 53px;
+  border: none;
+  border-radius: 8px;
+  background: #14213b;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-button:hover {
+  background: #c09b53;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 24px;
+  color: #788397;
+  font-size: 14px;
+}
+
+.login-link a {
+  color: #a88645;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #9299a7;
+  font-size: 12px;
+}
+
+@media (max-width: 500px) {
+  .register-card {
+    padding: 25px 20px;
+  }
+}
+</style>
