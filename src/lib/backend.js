@@ -288,18 +288,15 @@ export async function updateSalesOrderStatus(orderId, status) {
 }
 
 export async function createInstallmentRecord({ orderId, sequenceNumber, amount, dueDate }) {
-  const rows = await restRequest('installment_schedule?select=*', {
+  return restRequest('rpc/create_installment_for_order', {
     method: 'POST',
-    headers: { Prefer: 'return=representation' },
     body: {
-      order_id: orderId,
-      sequence_number: sequenceNumber,
-      amount_omr: amount,
-      due_date: dueDate,
-      status: 'scheduled',
+      p_order_id: orderId,
+      p_sequence_number: sequenceNumber,
+      p_amount_omr: amount,
+      p_due_date: dueDate,
     },
   })
-  return rows?.[0] || null
 }
 
 
