@@ -12,6 +12,7 @@ import {
   updatePurchaseQuote,
   updatePurchaseRequestStatus,
   updateSalesOrderStatus,
+  updateInstallmentProgress,
   verifyPaymentRecord,
 } from '../lib/backend'
 
@@ -22,6 +23,7 @@ const installments = ref([])
 const quotes = ref({})
 const paymentDrafts = ref({})
 const installmentDrafts = ref({})
+const paidDrafts = ref({})
 const loading = ref(true)
 const savingId = ref('')
 const error = ref('')
@@ -39,6 +41,12 @@ function setForms() {
     }
   }
   quotes.value = nextQuotes
+
+  const nextPaid = {}
+  for (const item of installments.value) {
+    nextPaid[item.id] = item.paid_amount_omr
+  }
+  paidDrafts.value = nextPaid
 
   const nextPayments = {}
   const nextInstallments = {}
@@ -244,6 +252,26 @@ async function setOrderStatus(order, status) {
   }
 }
 
+async function saveInstallmentProgress(item) {
+  const amount = Number(paidDrafts.value[item.id])
+  if (!Number.isFinite(amount) || amount < 0 || amount > Number(item.amount_omr)) {
+    error.value = 'المبلغ المسدد يجب أن يكون بين صفر وقيمة القسط.'
+    return
+  }
+  savingId.value = item.id
+  error.value = ''
+  notice.value = ''
+  try {
+    await updateInstallmentProgress(item.id, amount, item.amount_omr)
+    notice.value = 'تم تحديث حالة سداد القسط.'
+    await loadData()
+  } catch (err) {
+    error.value = err.message || 'تعذر تحديث القسط.'
+  } finally {
+    savingId.value = ''
+  }
+}
+
 function statusLabel(status) {
   return ({
     submitted: 'طلب جديد',
@@ -444,10 +472,14 @@ onMounted(loadData)
               </label>
             </div>
             <button class="secondary" type="button" :disabled="savingId === order.id" @click="addInstallment(order)">إضافة قسط</button>
-            <div v-for="item in installments.filter(i => i.order_id === order.id)" :key="item.id" class="ledger-row">
+            <div v-for="item in installments.filter(i => i.order_id === order.id)" :key="item.id" class="ledger-row installment-row">
               <div>
                 <strong>القسط {{ item.sequence_number }} · {{ formatOmr(item.amount_omr) }}</strong>
                 <span>{{ formatDate(item.due_date) }} · {{ statusLabel(item.status) }}</span>
+              </div>
+              <div class="installment-progress">
+                <input v-model="paidDrafts[item.id]" type="number" min="0" :max="item.amount_omr" step="0.001" aria-label="المبلغ المسدد">
+                <button class="verify" type="button" :disabled="savingId === item.id" @click="saveInstallmentProgress(item)">حفظ السداد</button>
               </div>
             </div>
             <p class="hint">أدخل جدول الأقساط كما ورد في الاتفاقية الموقعة فقط. يجب أن يطابق مجموع الجدول الرصيد المتفق عليه.</p>
@@ -491,6 +523,7 @@ button:disabled{opacity:.55;cursor:wait}
 .status-control{max-width:320px}
 .ledger-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0;border-top:1px solid #edf0f4}
 .ledger-row strong,.ledger-row span{display:block}.ledger-row strong{font-size:13px}.ledger-row span{margin-top:4px;color:#788397;font-size:11px}
+.installment-progress{display:flex;align-items:center;gap:8px;min-width:210px}.installment-progress input{max-width:105px;margin:0}
 .alert,.empty{padding:14px;border-radius:10px;background:#fff;text-align:center;font-size:13px}
 .alert.error{background:#fff0ef;color:#a12e27}.alert.success{background:#edf8f1;color:#20613c}.empty{color:#778295}.empty.small{padding:9px;font-size:11px}
 footer{text-align:center;padding:24px;color:#8992a2;font-size:12px}
