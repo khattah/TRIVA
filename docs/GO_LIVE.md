@@ -58,12 +58,23 @@ In GitHub, open Settings → Secrets and variables → Actions → Variables and
 
 - VITE_SUPABASE_URL = your Supabase Project URL
 - VITE_SUPABASE_PUBLISHABLE_KEY = your Supabase publishable key
+- VITE_LEGAL_APPROVED = keep `false` until local counsel has approved the sales terms, privacy notice, and business model for every market where TRIVA will operate; only then set to `true`
 
 The publishable key is designed to be used in a browser; database access is still limited by RLS. Never add the service_role key to the frontend.
 
 For local development, create .env.local from .env.example and enter the same two values.
 
-## 5. Payment onboarding
+## 5. Legal review gate
+
+The public registration form checks `VITE_LEGAL_APPROVED`. GitHub Pages builds with the value of the GitHub Actions repository variable of the same name. Leave it unset or set it to `false` until a qualified lawyer has reviewed and approved the customer terms, privacy notice, consumer-credit/instalment disclosures, product warranty/returns terms, and marketing model in the target jurisdiction.
+
+The Terms & Privacy page in the application is only a draft checklist. It is not a final privacy policy or a substitute for legal advice.
+
+Oman's Ministerial Decision 105/2021 prohibits network and pyramid marketing. Article 1 describes a method where a consumer invites other consumers to buy in return for a benefit to the first consumer, and Article 2 prohibits promotion through that method. TRIVA's former "invite five paying customers and receive a phone" mechanism therefore must not be re-enabled for Oman without written legal advice. The present build is for direct product sales only.
+
+Official legislation: https://www.mjla.gov.om/decisions/ar/1088/show/1454
+
+## 6. Payment onboarding
 
 OMPAY advertises a REST payment gateway for Oman and documents a bank-hosted flow. Its documentation says the merchant obtains a Client ID and Client Secret from the merchant portal and stores both securely in the backend. OMPAY production integration requires merchant onboarding.
 
@@ -76,7 +87,7 @@ Do not enter payment credentials into the frontend. Payment collection must rema
 OMPAY: https://ompay.om/gateway
 OMPAY API docs: https://docs.ompay.om/intro/
 
-## 6. Test before opening to customers
+## 7. Test before opening to customers
 
 - Register a test account and verify its email.
 - Sign in, sign out and verify expired sessions refresh correctly.
