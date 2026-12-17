@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import SignIn from '../views/SignIn.vue'
 import Register from '../views/Register.vue'
+import ForgotPassword from '../views/ForgotPassword.vue'
+import ResetPassword from '../views/ResetPassword.vue'
 import MemberDashboard from '../views/MemberDashboard.vue'
 import PurchaseRequest from '../views/PurchaseRequest.vue'
 import AdminOrders from '../views/AdminOrders.vue'
@@ -13,6 +15,8 @@ const routes = [
   { path: '/', name: 'Home', component: HomeView },
   { path: '/sign-in', name: 'SignIn', component: SignIn },
   { path: '/register', name: 'Register', component: Register },
+  { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPassword },
+  { path: '/reset-password', name: 'ResetPassword', component: ResetPassword },
   {
     path: '/dashboard',
     name: 'MemberDashboard',
