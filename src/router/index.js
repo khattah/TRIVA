@@ -5,6 +5,7 @@ import SignIn from '../views/SignIn.vue'
 import Register from '../views/Register.vue'
 import ForgotPassword from '../views/ForgotPassword.vue'
 import ResetPassword from '../views/ResetPassword.vue'
+import TermsPrivacy from '../views/TermsPrivacy.vue'
 import MemberDashboard from '../views/MemberDashboard.vue'
 import PurchaseRequest from '../views/PurchaseRequest.vue'
 import AdminOrders from '../views/AdminOrders.vue'
@@ -17,6 +18,7 @@ const routes = [
   { path: '/register', name: 'Register', component: Register },
   { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPassword },
   { path: '/reset-password', name: 'ResetPassword', component: ResetPassword },
+  { path: '/terms-privacy', name: 'TermsPrivacy', component: TermsPrivacy },
   {
     path: '/dashboard',
     name: 'MemberDashboard',
