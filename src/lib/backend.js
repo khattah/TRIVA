@@ -1,0 +1,220 @@
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || ''
+const SESSION_KEY = 'triva.auth.session.v1'
+
+export function isBackendConfigured() {
+  return Boolean(SUPABASE_URL && SUPABASE_KEY)
+}
+
+function requireConfig() {
+  if (!isBackendConfigured()) {
+    throw new Error('لم يتم إعداد خدمة الحسابات بعد. أضف إعدادات Supabase إلى بيئة النشر أولاً.')
+  }
+}
+
+function readStoredSession() {
+  try {
+    const value = localStorage.getItem(SESSION_KEY)
+    return value ? JSON.parse(value) : null
+  } catch {
+    return null
+  }
+}
+
+function storeSession(session) {
+  if (!session?.access_token) return
+  const value = {
+    ...session,
+    expires_at: session.expires_at || Math.floor(Date.now() / 1000) + (session.expires_in || 3600),
+  }
+  localStorage.setItem(SESSION_KEY, JSON.stringify(value))
+}
+
+export function getSession() {
+  return readStoredSession()
+}
+
+function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY)
+  } catch {
+    // Ignore storage restrictions; the next request will require sign-in.
+  }
+}
+
+async function decodeResponse(response) {
+  const raw = await response.text()
+  let data = null
+  try {
+    data = raw ? JSON.parse(raw) : null
+  } catch {
+    data = raw
+  }
+
+  if (!response.ok) {
+    const message = data?.msg || data?.message || data?.error_description || data?.error || 'HTTP ' + response.status
+    throw new Error(message)
+  }
+  return data
+}
+
+async function authRequest(path, body, method = 'POST', token = null) {
+  requireConfig()
+  const headers = {
+    'Content-Type': 'application/json',
+    apikey: SUPABASE_KEY,
+  }
+  if (token) headers.Authorization = 'Bearer ' + token
+  const response = await fetch(SUPABASE_URL + '/auth/v1' + path, {
+    method,
+    headers,
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  })
+  return decodeResponse(response)
+}
+
+async function refreshSession(session) {
+  if (!session?.refresh_token) return null
+  try {
+    const updated = await authRequest('/token?grant_type=refresh_token', {
+      refresh_token: session.refresh_token,
+    })
+    storeSession(updated)
+    return getSession()
+  } catch {
+    clearSession()
+    return null
+  }
+}
+
+async function freshSession() {
+  let session = getSession()
+  if (!session) return null
+  const expiresAt = session.expires_at || 0
+  if (expiresAt <= Math.floor(Date.now() / 1000) + 60) {
+    session = await refreshSession(session)
+  }
+  return session
+}
+
+async function restRequest(path, options = {}) {
+  requireConfig()
+  const session = await freshSession()
+  const headers = {
+    apikey: SUPABASE_KEY,
+    Authorization: 'Bearer ' + (session?.access_token || SUPABASE_KEY),
+    'Content-Type': 'application/json',
+    ...(options.headers || {}),
+  }
+  const response = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+    method: options.method || 'GET',
+    headers,
+    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+  })
+  return decodeResponse(response)
+}
+
+export async function signUp({ email, password, fullName, phone }) {
+  const result = await authRequest('/signup', {
+    email,
+    password,
+    data: { full_name: fullName, phone },
+  })
+  if (result?.access_token) storeSession(result)
+  return result
+}
+
+export async function signIn(email, password) {
+  const result = await authRequest('/token?grant_type=password', { email, password })
+  storeSession(result)
+  return result
+}
+
+export async function signOut() {
+  const session = getSession()
+  try {
+    if (session?.access_token && isBackendConfigured()) {
+      await authRequest('/logout?scope=local', null, 'POST', session.access_token)
+    }
+  } finally {
+    clearSession()
+  }
+}
+
+export async function getCurrentUser() {
+  const session = await freshSession()
+  if (!session?.access_token) return null
+  return authRequest('/user', null, 'GET', session.access_token)
+}
+
+export async function getCurrentProfile() {
+  const user = await getCurrentUser()
+  if (!user) return null
+  const rows = await restRequest(
+    'profiles?id=eq.' + encodeURIComponent(user.id) + '&select=id,full_name,phone,role,created_at'
+  )
+  return rows?.[0] || null
+}
+
+export async function createPurchaseRequest(payload) {
+  const user = await getCurrentUser()
+  if (!user) throw new Error('يرجى تسجيل الدخول قبل إرسال طلب الشراء.')
+  const rows = await restRequest('purchase_requests?select=*', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: {
+      user_id: user.id,
+      requested_model: payload.model,
+      storage_gb: payload.storageGb,
+      color: payload.color,
+      contact_phone: payload.phone,
+      customer_note: payload.note || null,
+    },
+  })
+  return rows?.[0] || null
+}
+
+export async function listMyPurchaseRequests() {
+  return restRequest('purchase_requests?select=*&order=created_at.desc')
+}
+
+export async function listMyOrders() {
+  return restRequest('sales_orders?select=*&order=created_at.desc')
+}
+
+export async function listMyPaymentRecords() {
+  return restRequest('payment_records?select=*&order=created_at.desc')
+}
+
+export async function listMyInstallments() {
+  return restRequest('installment_schedule?select=*&order=due_date.asc')
+}
+
+export async function listAllPurchaseRequests() {
+  return restRequest('purchase_requests?select=*&order=created_at.desc')
+}
+
+export async function updatePurchaseQuote(requestId, quote) {
+  const rows = await restRequest('purchase_requests?id=eq.' + encodeURIComponent(requestId) + '&select=*', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: {
+      quoted_price_omr: quote.price,
+      down_payment_omr: quote.deposit,
+      installment_count: quote.installmentCount,
+      installment_frequency: quote.installmentFrequency,
+      admin_note: quote.adminNote || null,
+      status: 'quoted',
+    },
+  })
+  return rows?.[0] || null
+}
+
+export async function updatePurchaseRequestStatus(requestId, status) {
+  const rows = await restRequest('purchase_requests?id=eq.' + encodeURIComponent(requestId) + '&select=*', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: { status },
+  })
+  return rows?.[0] || null
+}
