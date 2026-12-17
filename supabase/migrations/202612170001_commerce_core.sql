@@ -90,6 +90,20 @@ create table if not exists public.purchase_requests (
   ),
   constraint quote_installments_valid check (
     installment_count is null or installment_count between 0 and 60
+  ),
+  constraint quote_schedule_consistent check (
+    (quoted_price_omr is null and down_payment_omr is null
+      and installment_count is null and installment_frequency is null)
+    or
+    (quoted_price_omr is not null and down_payment_omr is not null
+      and (
+        (round(quoted_price_omr - down_payment_omr, 3) = 0
+          and coalesce(installment_count, 0) = 0)
+        or
+        (round(quoted_price_omr - down_payment_omr, 3) > 0
+          and installment_count between 1 and 60
+          and installment_frequency is not null)
+      ))
   )
 );
 
