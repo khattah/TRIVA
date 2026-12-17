@@ -79,6 +79,8 @@ Official legislation: https://www.mjla.gov.om/decisions/ar/1088/show/1454
 
 OMPAY advertises a REST payment gateway for Oman and documents a bank-hosted flow. Its documentation says the merchant obtains a Client ID and Client Secret from the merchant portal and stores both securely in the backend. OMPAY production integration requires merchant onboarding.
 
+Important currency precision check: the current bank-hosted order API documentation describes the amount as numeric with up to 2 decimal places, while TRIVA's OMR catalogue and database use 3 decimal places. Do not round OMR prices silently. Obtain written confirmation from OMPAY of OMR support and accepted precision, or use a merchant-approved settlement/rounding policy before building the live checkout.
+
 Do not enter payment credentials into the frontend. Payment collection must remain disabled until:
 - the merchant legal entity is approved by the payment provider;
 - the sales and instalment contracts have been reviewed for the target market;
@@ -87,6 +89,8 @@ Do not enter payment credentials into the frontend. Payment collection must rema
 
 OMPAY: https://ompay.om/gateway
 OMPAY API docs: https://docs.ompay.om/intro/
+Bank-hosted create order: https://docs.ompay.om/bank-hosted/create-an-order/
+Payment status verification: https://docs.ompay.om/bank-hosted/payment-status/
 
 ## 7. Test before opening to customers
 
