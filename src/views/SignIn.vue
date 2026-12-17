@@ -1,14 +1,38 @@
 
 <script setup>
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { isBackendConfigured, signIn as authenticate } from '../lib/backend'
 
 const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
+const route = useRoute()
+const router = useRouter()
+const loading = ref(false)
+const error = ref('')
+const message = ref('')
 
-function signIn() {
-  alert('سيتم ربط تسجيل الدخول بنظام الحسابات في المرحلة القادمة.')
+async function signIn() {
+  error.value = ''
+  message.value = ''
+  if (!isBackendConfigured()) {
+    error.value = 'خدمة الحسابات غير مهيأة بعد. يرجى التواصل مع إدارة TRIVA.'
+    return
+  }
+
+  loading.value = true
+  try {
+    await authenticate(email.value.trim(), password.value)
+    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
+      ? route.query.redirect
+      : '/dashboard'
+    await router.replace(redirect)
+  } catch (err) {
+    error.value = err.message || 'تعذر تسجيل الدخول. تحقق من البيانات وحاول مجدداً.'
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
@@ -39,8 +63,8 @@ function signIn() {
         </h1>
 
         <p>
-          سجّل الدخول إلى حسابك لمتابعة اشتراكك،
-          ومراجعة تفاصيل هاتفك، ومدفوعاتك ودعواتك.
+          سجّل الدخول إلى حسابك لمراجعة طلبات شراء هاتفك،
+          وعروض الأسعار وسجلات الطلبات والمدفوعات.
         </p>
 
         <div class="intro-benefits">
@@ -56,7 +80,7 @@ function signIn() {
 
           <div>
             <span class="benefit-icon">✓</span>
-            <span>إدارة دعواتك بعد استيفاء الشروط</span>
+            <span>متابعة طلبات الشراء وعروض الأسعار</span>
           </div>
         </div>
 
@@ -117,10 +141,12 @@ function signIn() {
               </div>
             </div>
 
-            <button type="submit" class="login-button">
-              تسجيل الدخول
+            <button type="submit" class="login-button" :disabled="loading">
+              {{ loading ? 'جارٍ تسجيل الدخول…' : 'تسجيل الدخول' }}
               <span>←</span>
             </button>
+            <p v-if="error" class="form-message error" role="alert">{{ error }}</p>
+            <p v-if="message" class="form-message success" role="status">{{ message }}</p>
 
           </form>
 
@@ -131,8 +157,11 @@ function signIn() {
           </div>
 
           <p class="security-note">
-            <span>ⓘ</span>
-            تسجيل الدخول غير مفعّل في نسخة المعاينة؛ سيتم تفعيله بعد ربط نظام الحسابات الآمن.
+            <span>🔒</span>
+            تتم إدارة تسجيل الدخول عبر خدمة حسابات آمنة، وتُحمى بيانات العضو بسياسات صلاحيات قاعدة البيانات.
+          </p>
+          <p class="signup-prompt">
+            ليس لديك حساب؟ <RouterLink to="/register">إنشاء حساب جديد</RouterLink>
           </p>
 
           <RouterLink to="/" class="back-link">
@@ -403,6 +432,12 @@ function signIn() {
   background: #c09b53;
   transform: translateY(-2px);
 }
+.login-button:disabled { opacity: .65; cursor: wait; transform: none; }
+.form-message { margin-top: 14px; padding: 11px 12px; border-radius: 8px; font-size: 12px; line-height: 1.7; }
+.form-message.error { background: #fff0ef; color: #a12e27; }
+.form-message.success { background: #edf8f1; color: #21613c; }
+.signup-prompt { margin-top: 15px; text-align: center; color: #768196; font-size: 12px; }
+.signup-prompt a { color: #a4864d; font-weight: 800; }
 
 .login-divider {
   display: flex;
