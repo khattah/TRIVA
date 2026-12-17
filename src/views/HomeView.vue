@@ -8,16 +8,18 @@ const plans = [
   {
     name: 'Essential',
     title: 'الباقة الأساسية',
-    model: 'آيفون 16',
+    model: 'آيفون 18',
+    image: '/images/iphone-18.jpg',
     priceText: 'حسب الموديل والسعة',
     color: 'blue',
-    description: 'الخيار الأساسي من سلسلة iPhone 16.',
+    description: 'الخيار الأساسي من سلسلة iPhone 18.',
     popular: true,
   },
   {
     name: 'Pro',
     title: 'الباقة الاحترافية',
-    model: 'آيفون 16 برو',
+    model: 'آيفون 18 برو',
+    image: '/images/iphone-18-pro.png',
     priceText: 'السعر قيد الاعتماد',
     color: 'bronze',
     description: 'خيارات Pro لمن يريد إمكانيات أكثر.',
@@ -25,10 +27,11 @@ const plans = [
   {
     name: 'Elite',
     title: 'الباقة الفاخرة',
-    model: 'آيفون 16 برو ماكس',
+    model: 'آيفون 18 برو ماكس',
+    image: '/images/iphone-18-pro-max.png',
     priceText: 'حسب السعة المختارة',
     color: 'silver',
-    description: 'الخيار الأعلى ضمن سلسلة iPhone 16.',
+    description: 'الخيار الأعلى ضمن سلسلة iPhone 18.',
   },
 ]
 
@@ -37,7 +40,7 @@ const steps = [
     number: '1',
     icon: '▦',
     title: 'اختر جهازك',
-    description: 'اختر موديل iPhone 16 والسعة واللون المناسب لك.',
+    description: 'اختر موديل iPhone 18 والسعة واللون المناسب لك.',
   },
   {
     number: '2',
@@ -124,7 +127,7 @@ const openFaq = ref(0)
             </h1>
 
             <p>
-              اختر جهاز iPhone 16 المناسب لك، وراجع الدفعة الأولى والأقساط،
+              اختر جهاز iPhone 18 المناسب لك، وراجع الدفعة الأولى والأقساط،
               ثم أرسل طلب الشراء وراجع عرض السعر قبل الموافقة.
             </p>
 
@@ -190,13 +193,12 @@ const openFaq = ref(0)
             </div>
 
             <div class="product-area">
-              <div class="product-phone" :class="plan.color">
-                <div class="product-camera">
-                  <i></i><i></i><i></i>
-                </div>
-                <div class="product-screen">
-                  <span></span>
-                </div>
+              <div class="plan-product-image">
+                <img
+                  :src="plan.image"
+                  :alt="plan.model"
+                  loading="lazy"
+                />
               </div>
 
               <div class="product-details">
@@ -256,7 +258,7 @@ const openFaq = ref(0)
           <div class="promotion-copy">
             <h2>هاتفك القادم من TRIVA</h2>
             <p>
-              اختر جهاز iPhone 16 المناسب لك، واطلب عرض سعر واضحاً
+              اختر جهاز iPhone 18 المناسب لك، واطلب عرض سعر واضحاً
               قبل إتمام عملية الشراء.
             </p>
             <RouterLink to="/register" class="promotion-button">
@@ -1268,4 +1270,25 @@ const openFaq = ref(0)
     text-align: center;
   }
 }
+
+.plan-product-image {
+  width: 100%;
+  height: 230px;
+  margin: 10px auto 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: #f6f7fa;
+  border-radius: 14px;
+}
+
+.plan-product-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  object-fit: contain;
+}
+
 </style>

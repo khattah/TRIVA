@@ -3,9 +3,24 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 const models = [
-  { id: 'standard', name: 'iPhone 16', arabic: 'آيفون 16' },
-  { id: 'pro', name: 'iPhone 16 Pro', arabic: 'آيفون 16 برو' },
-  { id: 'max', name: 'iPhone 16 Pro Max', arabic: 'آيفون 16 برو ماكس' },
+  {
+    id: 'standard',
+    name: 'iPhone 18',
+    arabic: 'آيفون 18',
+    image: '/images/iphone-18.jpg',
+  },
+  {
+    id: 'pro',
+    name: 'iPhone 18 Pro',
+    arabic: 'آيفون 18 برو',
+    image: '/images/iphone-18-pro.png',
+  },
+  {
+    id: 'max',
+    name: 'iPhone 18 Pro Max',
+    arabic: 'آيفون 18 برو ماكس',
+    image: '/images/iphone-18-pro-max.png',
+  },
 ]
 
 const colors = [
@@ -15,36 +30,19 @@ const colors = [
   { id: 'burgundy', name: 'عنابي', value: 'Burgundy', hex: '#64283d' },
 ]
 
-const priceList = {
-  '256': { official: 594.300, retail: 600.830 },
-  '512': { official: 685.650, retail: 693.520 },
-  '1024': { official: 868.350, retail: 879.330 },
-  '2048': { official: 1142.400, retail: 1157.830 },
-}
-
 const selectedModel = ref('max')
 const selectedStorage = ref('256')
 const selectedColor = ref('burgundy')
-const priceType = ref('retail')
 
 const activeModel = computed(() => models.find((model) => model.id === selectedModel.value))
-const selectedPrices = computed(() => priceList[selectedStorage.value] ?? null)
-const displayedPrice = computed(() => {
-  if (!selectedPrices.value) return null
-  return selectedPrices.value[priceType.value]
-})
-const storageLabel = (storage) => storage === '1024' ? '1 تيرابايت' : storage === '2048' ? '2 تيرابايت' : `${storage} جيجابايت`
-const formatPrice = (amount) => amount.toLocaleString('en-OM', {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
-})
+
 </script>
 
 <template>
   <section id="iphone-catalog" class="iphone-catalog" dir="rtl" aria-labelledby="iphone-catalog-title">
     <div class="catalog-heading">
       <span class="catalog-eyebrow">كتالوج الأجهزة</span>
-      <h2 id="iphone-catalog-title">اختر جهاز iPhone 16 ومواصفاته</h2>
+      <h2 id="iphone-catalog-title">اختر جهاز iPhone 18 ومواصفاته</h2>
       <p>اختر الموديل واللون والسعة لمراجعة الأسعار المتوفرة لدينا.</p>
     </div>
 
@@ -62,18 +60,12 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
       </div>
 
       <div class="catalog-product">
-        <div class="product-visual" :class="`tone-${selectedColor}`" aria-hidden="true">
-          <div class="phone-back">
-            <div class="camera-island">
-              <span></span><span></span><span></span>
-              <i></i><b></b>
-            </div>
-            <div class="apple-mark">●</div>
-          </div>
-          <div class="phone-front">
-            <div class="dynamic-island"></div>
-            <div class="screen-art"></div>
-          </div>
+        <div class="product-visual" aria-label="صورة الجهاز">
+          <img
+            :src="activeModel.image"
+            :alt="activeModel.arabic"
+            class="catalog-product-image"
+          />
         </div>
 
         <div class="product-options">
@@ -82,8 +74,7 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
               <h3>{{ activeModel.arabic }}</h3>
               <p class="product-subtitle">{{ activeModel.name }}</p>
             </div>
-            <span v-if="selectedModel === 'max'" class="data-tag">بيانات سعر مرفقة</span>
-            <span v-else class="data-tag pending">بانتظار السعر</span>
+            <span class="data-tag pending">بانتظار اعتماد السعر</span>
           </div>
 
           <div class="option-group">
@@ -115,57 +106,11 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
             </select>
           </div>
 
-          <template v-if="selectedModel === 'max'">
-            <div class="spec-strip">
-              <div><strong>6.9 بوصة</strong><span>حجم الشاشة المذكور</span></div>
-              <div><strong>حتى 45 ساعة</strong><span>تشغيل الفيديو المذكور</span></div>
-            </div>
-
-            <div class="price-toggle" role="group" aria-label="نوع السعر">
-              <button type="button" :class="{ selected: priceType === 'official' }" @click="priceType = 'official'">
-                السعر الرسمي
-              </button>
-              <button type="button" :class="{ selected: priceType === 'retail' }" @click="priceType = 'retail'">
-                سعر المتاجر
-              </button>
-            </div>
-
-            <div class="selected-price">
-              <div>
-                <span>{{ priceType === 'official' ? 'السعر الرسمي للقطعة' : 'سعر المتاجر للقطعة' }}</span>
-                <strong>{{ formatPrice(displayedPrice) }} <small>ر.ع.</small></strong>
-                <em>للسعة {{ storageLabel(selectedStorage) }}</em>
-              </div>
-              <span class="price-caption">سعر قطعة واحدة وفق المعلومات المرسلة</span>
-            </div>
-
-            <div class="price-table-wrap">
-              <table class="price-table">
-                <thead>
-                  <tr><th>السعة</th><th>السعر الرسمي</th><th>سعر المتاجر</th></tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(prices, storage) in priceList" :key="storage" :class="{ active: selectedStorage === storage }">
-                    <th>{{ storageLabel(storage) }}</th>
-                    <td>{{ formatPrice(prices.official) }} ر.ع.</td>
-                    <td>{{ formatPrice(prices.retail) }} ر.ع.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="bulk-note">
-              <strong>طلبات الكميات:</strong>
-              الأسعار المعروضة للقطعة الواحدة. أسعار الجملة أو الكميات تختلف وتحتاج إلى عرض سعر مستقل من المورد.
-            </p>
-          </template>
-
-          <div v-else class="missing-price">
-            <strong>
-              {{ selectedModel === 'pro' ? 'أسعار iPhone 16 Pro غير متوفرة بعد.' : 'أسعار iPhone 16 غير متوفرة بعد.' }}
-            </strong>
+          <div class="missing-price">
+            <strong>السعر قيد الاعتماد لهذا الموديل.</strong>
             <p>
-              يمكنك اختيار اللون والسعة. لم نستلم جدول الأسعار المعتمد لهذا الموديل،
-              لذلك لن نعرض سعراً تقديرياً أو غير مؤكد.
+              يمكنك اختيار اللون والسعة وإرسال طلب عرض سعر.
+              سيؤكد فريق TRIVA السعر والتوفر قبل أي موافقة أو دفع.
             </p>
           </div>
 
@@ -227,6 +172,16 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
   display: flex; justify-content: center; align-items: center; gap: 12px;
   background: linear-gradient(145deg, #f2f3f7, #e5e8ef);
 }
+
+.catalog-product-image {
+  display: block;
+  width: 100%;
+  height: 350px;
+  padding: 12px;
+  object-fit: contain;
+  border-radius: 18px;
+}
+
 .phone-back, .phone-front {
   width: 118px; height: 250px; position: relative; border-radius: 25px;
   border: 5px solid #292b34; box-shadow: 0 18px 30px #12182732;
