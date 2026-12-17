@@ -1,9 +1,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { isBackendConfigured, signUp } from '../lib/backend'
 
 const route = useRoute()
+const router = useRouter()
 const selectedPlan = typeof route.query.plan === 'string' ? route.query.plan : ''
 const selectedModel = typeof route.query.model === 'string' ? route.query.model : ''
 
@@ -13,14 +15,44 @@ const phone = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const agreeTerms = ref(false)
+const loading = ref(false)
+const error = ref('')
+const message = ref('')
 
-function register() {
+async function register() {
+  error.value = ''
+  message.value = ''
+  if (!isBackendConfigured()) {
+    error.value = 'خدمة الحسابات غير مهيأة بعد. لم يتم إرسال أو حفظ بياناتك.'
+    return
+  }
   if (password.value !== confirmPassword.value) {
-    alert('كلمتا المرور غير متطابقتين')
+    error.value = 'كلمتا المرور غير متطابقتين.'
+    return
+  }
+  if (!agreeTerms.value) {
+    error.value = 'يرجى الموافقة على الشروط قبل المتابعة.'
     return
   }
 
-  alert('سيتم ربط التسجيل بنظام الحسابات لاحقاً')
+  loading.value = true
+  try {
+    const result = await signUp({
+      email: email.value.trim(),
+      password: password.value,
+      fullName: fullName.value.trim(),
+      phone: phone.value.trim(),
+    })
+    if (result?.access_token) {
+      await router.replace('/purchase-request')
+    } else {
+      message.value = 'تم إرسال طلب إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب قبل تسجيل الدخول.'
+    }
+  } catch (err) {
+    error.value = err.message || 'تعذر إنشاء الحساب. تحقق من البيانات وحاول مجدداً.'
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
@@ -35,7 +67,7 @@ function register() {
       <div class="intro">
         <span class="eyebrow">انضم إلى TRIVA</span>
         <h1>ابدأ رحلتك <span>مع TRIVA</span></h1>
-        <p>أنشئ حسابك لمتابعة اشتراكك وهاتفك ومدفوعاتك.</p>
+        <p>أنشئ حساباً آمناً لمتابعة طلبات شراء الأجهزة وعروض الأسعار والطلبات.</p>
       </div>
 
       <div class="register-card">
@@ -45,7 +77,7 @@ function register() {
         </div>
         <p class="subtitle">أدخل بياناتك لإنشاء حسابك</p>
         <p class="preview-note">
-          تنبيه: هذه نسخة معاينة. لن يتم إنشاء حساب فعلي أو حفظ البيانات حتى يتم ربط نظام الحسابات الآمن.
+          سيُنشأ حسابك باستخدام خدمة المصادقة الآمنة. قد يُطلب منك تأكيد بريدك الإلكتروني قبل تسجيل الدخول.
         </p>
 
         <form @submit.prevent="register">
@@ -106,9 +138,11 @@ function register() {
             أوافق على الشروط والأحكام وسياسة الخصوصية.
           </label>
 
-          <button type="submit" class="register-button">
-            إنشاء حساب
+          <button type="submit" class="register-button" :disabled="loading">
+            {{ loading ? 'جارٍ إنشاء الحساب…' : 'إنشاء حساب' }}
           </button>
+          <p v-if="error" class="form-message error" role="alert">{{ error }}</p>
+          <p v-if="message" class="form-message success" role="status">{{ message }}</p>
         </form>
 
         <p class="login-link">
@@ -273,6 +307,10 @@ form > input:focus {
 .register-button:hover {
   background: #c09b53;
 }
+.register-button:disabled { opacity: .65; cursor: wait; }
+.form-message { margin-top: 14px; padding: 11px 12px; border-radius: 8px; font-size: 12px; line-height: 1.7; }
+.form-message.error { background: #fff0ef; color: #a12e27; }
+.form-message.success { background: #edf8f1; color: #21613c; }
 
 .login-link {
   text-align: center;
