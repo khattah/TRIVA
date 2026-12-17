@@ -5,7 +5,7 @@ const steps = [
   {
     number: '01',
     title: 'اختر الجهاز',
-    description: 'اختر موديل iPhone 18 والسعة واللون المطلوب.'
+    description: 'اختر موديل iPhone 16 والسعة واللون المطلوب.'
   },
   {
     number: '02',
