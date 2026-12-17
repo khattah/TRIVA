@@ -34,6 +34,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_LEGAL_APPROVED: ${{ vars.VITE_LEGAL_APPROVED }}
+          VITE_TERMS_VERSION: ${{ vars.VITE_TERMS_VERSION }}
         run: npm run build
 
       - name: Configure GitHub Pages
