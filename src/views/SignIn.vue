@@ -131,8 +131,8 @@ function signIn() {
           </div>
 
           <p class="security-note">
-            <span>🔒</span>
-            بيانات حسابك مخصصة لك فقط.
+            <span>ⓘ</span>
+            تسجيل الدخول غير مفعّل في نسخة المعاينة؛ سيتم تفعيله بعد ربط نظام الحسابات الآمن.
           </p>
 
           <RouterLink to="/" class="back-link">
