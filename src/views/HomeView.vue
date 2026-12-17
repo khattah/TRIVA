@@ -2,6 +2,7 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import IphoneCatalog from '../components/IphoneCatalog.vue'
 
 const plans = [
   {
@@ -163,6 +164,8 @@ const openFaq = ref(0)
 
         </div>
       </section>
+
+      <IphoneCatalog />
 
       <!-- Plans -->
       <section id="plans" class="plans-section">
