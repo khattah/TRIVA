@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 const models = [
+  { id: 'standard', name: 'iPhone 18', arabic: 'آيفون 18' },
   { id: 'pro', name: 'iPhone 18 Pro', arabic: 'آيفون 18 برو' },
   { id: 'max', name: 'iPhone 18 Pro Max', arabic: 'آيفون 18 برو ماكس' },
 ]
@@ -158,8 +159,13 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
           </template>
 
           <div v-else class="missing-price">
-            <strong>سعة الجهاز محددة، لكن أسعار iPhone 18 Pro العادي غير متوفرة بعد.</strong>
-            <p>اختر السعة واللون الآن. لم نستلم بعد جدول الأسعار المعتمد لهذا الموديل، لذلك لن نعرض سعراً تقديرياً أو غير مؤكد.</p>
+            <strong>
+              {{ selectedModel === 'pro' ? 'أسعار iPhone 18 Pro غير متوفرة بعد.' : 'أسعار iPhone 18 غير متوفرة بعد.' }}
+            </strong>
+            <p>
+              يمكنك اختيار اللون والسعة. لم نستلم جدول الأسعار المعتمد لهذا الموديل،
+              لذلك لن نعرض سعراً تقديرياً أو غير مؤكد.
+            </p>
           </div>
 
           <p class="source-note">
