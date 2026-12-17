@@ -86,7 +86,7 @@ async function signIn() {
 
         <div class="intro-decoration">
           <span>TRIVA</span>
-          <small>Smart Choices. Better Rewards.</small>
+          <small>Smart Choices. Clear Offers.</small>
         </div>
       </div>
 
