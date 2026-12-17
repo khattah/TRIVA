@@ -36,39 +36,39 @@ const steps = [
   {
     number: '1',
     icon: '▦',
-    title: 'اختر جهازك وابدأ الاشتراك',
-    description: 'اختر موديل iPhone 18، وراجع شروط الدفعة الأولى والسداد.',
+    title: 'اختر جهازك',
+    description: 'اختر موديل iPhone 18 والسعة واللون المناسب لك.',
   },
   {
     number: '2',
-    icon: '♟',
-    title: 'ادعُ 5 أصدقاء',
-    description: 'شارك رابطك واجذب خمسة مشتركين.',
+    icon: '✉',
+    title: 'اطلب عرض سعر',
+    description: 'أرسل طلبك ليؤكد فريق TRIVA السعر والتوفر.',
   },
   {
     number: '3',
-    icon: '🎁',
-    title: 'احصل على مكافأتك',
-    description: 'استلم هاتفك واستمتع بمزايا الاشتراك.',
+    icon: '✓',
+    title: 'راجع الاتفاقية',
+    description: 'راجع السعر والدفعة الأولى والرصيد وجدول السداد قبل الموافقة.',
   },
 ]
 
 const faqs = [
   {
-    question: 'كيف يعمل برنامج الإحالة؟',
-    answer: 'تشترك في إحدى الباقات، ثم تشارك رابط الدعوة الخاص بك مع خمسة مشتركين جدد. تطبق شروط البرنامج للتحقق من أهلية الحصول على المكافأة.',
+    question: 'كيف أطلب الهاتف؟',
+    answer: 'اختر موديل الهاتف والسعة واللون، ثم أرسل طلب عرض السعر من حسابك. سيقوم الفريق بمراجعة التوفر وإرسال التفاصيل.',
   },
   {
-    question: 'ما هي طرق الدفع؟',
-    answer: 'ستظهر طرق الدفع المتاحة وتفاصيل الدفعة الأولى والرصيد المتبقي قبل تأكيد الاشتراك.',
+    question: 'كيف أعرف السعر النهائي؟',
+    answer: 'يعتمد السعر على الموديل والسعة والتوفر. سيصلك عرض مكتوب يوضح السعر والدفعة الأولى والرصيد وأي أقساط مقترحة قبل توقيع الاتفاقية.',
   },
   {
-    question: 'هل يمكنني تغيير باقتي لاحقاً؟',
-    answer: 'يمكن مراجعة خيارات تغيير الباقة وفق الشروط والأحكام المعتمدة للبرنامج.',
+    question: 'هل يجب أن أدفع عند إرسال طلب السعر؟',
+    answer: 'لا. طلب عرض السعر لا ينشئ عقداً ولا يجيز تحصيل أي مبلغ. تتم مراجعة الاتفاقية والموافقة عليها قبل الدفع.',
   },
   {
-    question: 'متى يمكنني طلب الدعوات؟',
-    answer: 'يمكن للعضو طلب خمس دعوات بعد تسجيل الدخول وتأكيد الدفعة الأولى.',
+    question: 'كيف أتابع طلبي؟',
+    answer: 'سجّل الدخول إلى لوحة حسابك لمراجعة حالة طلب السعر وأي عرض أو سجل بيع تم إعداده.',
   },
 ]
 
@@ -92,8 +92,8 @@ const openFaq = ref(0)
           <RouterLink to="/sales-procedure" class="invitation-nav-link">آلية البيع</RouterLink>
           <a href="#plans">الباقات</a>
           <a href="#faq">الأسئلة الشائعة</a>
-          <RouterLink to="/request-invitation" class="invitation-nav-link">
-            طلب الدعوات
+          <RouterLink to="/purchase-request" class="invitation-nav-link">
+            طلب عرض سعر
           </RouterLink>
           <RouterLink to="/dashboard" class="invitation-nav-link">لوحة التحكم</RouterLink>
           <a href="#contact">اتصل بنا</a>
@@ -120,7 +120,7 @@ const openFaq = ref(0)
 
             <h1>
               اختيارات ذكية ..
-              <span>مكافآت أفضل</span>
+              <span>عروض أفضل</span>
             </h1>
 
             <p>
@@ -155,9 +155,9 @@ const openFaq = ref(0)
             </div>
 
             <div class="hero-message">
-              <strong>اشترك ..</strong>
-              <strong>ادعُ أصدقاءك ..</strong>
-              <strong>واحصل على مكافأتك!</strong>
+              <strong>اختر جهازك ..</strong>
+              <strong>راجع عرض السعر ..</strong>
+              <strong>وأكمل طلب الشراء!</strong>
               <span></span>
             </div>
           </div>
@@ -210,8 +210,8 @@ const openFaq = ref(0)
 
                 <ul>
                   <li>✓ أحدث {{ plan.model }}</li>
-                  <li>✓ ادعُ 5 أصدقاء</li>
-                  <li>✓ احصل على مكافأتك</li>
+                  <li>✓ راجع عرض السعر</li>
+                  <li>✓ اتفق على شروط الشراء</li>
                 </ul>
               </div>
             </div>
@@ -235,7 +235,7 @@ const openFaq = ref(0)
       <section id="how-it-works" class="steps-section">
         <div class="section-title">
           <h2>كيف تعمل؟</h2>
-          <p>خطوات بسيطة للحصول على مكافأتك</p>
+          <p>خطوات واضحة لشراء هاتفك</p>
         </div>
 
         <div class="steps-container">
@@ -254,10 +254,10 @@ const openFaq = ref(0)
           <div class="gift-icon">🎁</div>
 
           <div class="promotion-copy">
-            <h2>مكافأتك: آيفون!</h2>
+            <h2>هاتفك القادم من TRIVA</h2>
             <p>
-              كن جزءاً من TRIVA، وادعُ 5 أصدقاء،
-              واحصل على أحدث آيفون كمكافأة.
+              اختر جهاز iPhone 18 المناسب لك، واطلب عرض سعر واضحاً
+              قبل إتمام عملية الشراء.
             </p>
             <RouterLink to="/register" class="promotion-button">
               ابدأ الآن ←
@@ -333,7 +333,7 @@ const openFaq = ref(0)
 
       <div class="footer-bottom">
         <span>© {{ new Date().getFullYear() }} TRIVA. جميع الحقوق محفوظة.</span>
-        <strong>اختيارات ذكية .. مكافآت أفضل</strong>
+        <strong>اختيارات ذكية .. عروض أفضل</strong>
       </div>
     </footer>
 
