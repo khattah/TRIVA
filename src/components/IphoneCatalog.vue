@@ -103,17 +103,17 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
             </div>
           </div>
 
-          <template v-if="selectedModel === 'max'">
-            <div class="option-group">
-              <label class="option-label" for="iphone-storage">السعة التخزينية</label>
-              <select id="iphone-storage" v-model="selectedStorage" class="storage-select">
-                <option value="256">256 جيجابايت</option>
-                <option value="512">512 جيجابايت</option>
-                <option value="1024">1 تيرابايت</option>
-                <option value="2048">2 تيرابايت</option>
-              </select>
-            </div>
+          <div class="option-group">
+            <label class="option-label" for="iphone-storage">السعة التخزينية</label>
+            <select id="iphone-storage" v-model="selectedStorage" class="storage-select">
+              <option value="256">256 جيجابايت</option>
+              <option value="512">512 جيجابايت</option>
+              <option value="1024">1 تيرابايت</option>
+              <option value="2048">2 تيرابايت</option>
+            </select>
+          </div>
 
+          <template v-if="selectedModel === 'max'">
             <div class="spec-strip">
               <div><strong>6.9 بوصة</strong><span>حجم الشاشة المذكور</span></div>
               <div><strong>حتى 45 ساعة</strong><span>تشغيل الفيديو المذكور</span></div>
@@ -158,8 +158,8 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
           </template>
 
           <div v-else class="missing-price">
-            <strong>بيانات iPhone 18 Pro العادي غير مكتملة حالياً.</strong>
-            <p>لم نستلم بعد جدول الأسعار والسعات الخاص بهذا الموديل، لذلك لم نضع أسعاراً تقديرية أو غير مؤكدة. ستتم إضافتها عند توفر قائمة الوكيل.</p>
+            <strong>سعة الجهاز محددة، لكن أسعار iPhone 18 Pro العادي غير متوفرة بعد.</strong>
+            <p>اختر السعة واللون الآن. لم نستلم بعد جدول الأسعار المعتمد لهذا الموديل، لذلك لن نعرض سعراً تقديرياً أو غير مؤكد.</p>
           </div>
 
           <p class="source-note">
