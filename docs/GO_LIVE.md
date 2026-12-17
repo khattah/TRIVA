@@ -59,14 +59,15 @@ In GitHub, open Settings → Secrets and variables → Actions → Variables and
 - VITE_SUPABASE_URL = your Supabase Project URL
 - VITE_SUPABASE_PUBLISHABLE_KEY = your Supabase publishable key
 - VITE_LEGAL_APPROVED = keep `false` until local counsel has approved the sales terms, privacy notice, and business model for every market where TRIVA will operate; only then set to `true`
+- VITE_TERMS_VERSION = the exact approved document version (for example, `TRIVA-TERMS-2027-01-01`); do not use `unreleased`
 
 The publishable key is designed to be used in a browser; database access is still limited by RLS. Never add the service_role key to the frontend.
 
-For local development, create .env.local from .env.example and enter the same two values.
+For local development, create .env.local from .env.example and enter the Supabase settings. Keep legal approval false and the terms version as `unreleased` until formal approval.
 
 ## 5. Legal review gate
 
-The public registration form checks `VITE_LEGAL_APPROVED`. GitHub Pages builds with the value of the GitHub Actions repository variable of the same name. Leave it unset or set it to `false` until a qualified lawyer has reviewed and approved the customer terms, privacy notice, consumer-credit/instalment disclosures, product warranty/returns terms, and marketing model in the target jurisdiction.
+The public registration form checks both `VITE_LEGAL_APPROVED` and `VITE_TERMS_VERSION`. GitHub Pages builds with the values of GitHub Actions repository variables of the same names. The gate remains closed unless approval is exactly `true` and a non-empty approved version is supplied. Leave it unset or set it to `false` until a qualified lawyer has reviewed and approved the customer terms, privacy notice, consumer-credit/instalment disclosures, product warranty/returns terms, and marketing model in the target jurisdiction.
 
 The Terms & Privacy page in the application is only a draft checklist. It is not a final privacy policy or a substitute for legal advice.
 
