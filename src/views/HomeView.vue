@@ -8,27 +8,27 @@ const plans = [
   {
     name: 'Essential',
     title: 'الباقة الأساسية',
-    model: 'آيفون 16',
-    price: 199,
+    model: 'آيفون 18',
+    priceText: 'حسب الموديل والسعة',
     color: 'blue',
-    description: 'أداء رائع وقيمة ممتازة.',
+    description: 'الخيار الأساسي من سلسلة iPhone 18.',
     popular: true,
   },
   {
     name: 'Pro',
     title: 'الباقة الاحترافية',
-    model: 'آيفون 16 برو',
-    price: 299,
+    model: 'آيفون 18 برو',
+    priceText: 'السعر قيد الاعتماد',
     color: 'bronze',
-    description: 'أداء عالٍ وإمكانيات أكثر.',
+    description: 'خيارات Pro لمن يريد إمكانيات أكثر.',
   },
   {
     name: 'Elite',
     title: 'الباقة الفاخرة',
-    model: 'آيفون 16 برو ماكس',
-    price: 399,
+    model: 'آيفون 18 برو ماكس',
+    priceText: 'حسب السعة المختارة',
     color: 'silver',
-    description: 'أداء استثنائي وتجربة مميزة.',
+    description: 'الخيار الأعلى ضمن سلسلة iPhone 18.',
   },
 ]
 
@@ -171,7 +171,7 @@ const openFaq = ref(0)
       <section id="plans" class="plans-section">
         <div class="section-title">
           <h2>باقات الاشتراك لدينا</h2>
-          <p>اختر الباقة المثالية التي تناسبك — مرة واحدة في السنة</p>
+          <p>اختر فئة الجهاز المناسبة لك، ثم راجع السعر وشروط السداد قبل التأكيد</p>
         </div>
 
         <div class="plans-container">
@@ -204,9 +204,8 @@ const openFaq = ref(0)
                 <p>{{ plan.description }}</p>
 
                 <div class="annual-price">
-                  <small>ر.ع.</small>
-                  <strong>{{ plan.price }}</strong>
-                  <span>/ سنوياً</span>
+                  <strong>{{ plan.priceText }}</strong>
+                  <span>يؤكد السعر والدفعة الأولى قبل السداد</span>
                 </div>
 
                 <ul>
@@ -217,15 +216,18 @@ const openFaq = ref(0)
               </div>
             </div>
 
-            <RouterLink to="/sign-in" class="plan-select">
+            <RouterLink
+              :to="{ name: 'Register', query: { plan: plan.name, model: plan.model } }"
+              class="plan-select"
+            >
               اختر هذه الباقة
             </RouterLink>
           </article>
         </div>
 
         <p class="pricing-note">
-          الأسعار المعروضة وفق التصميم المرجعي، وتحتاج إلى اعتمادها
-          قبل إطلاق الاشتراكات الفعلية. تطبق الشروط والأحكام.
+          لا نعرض أسعاراً تقديرية للباقات. يعتمد السعر النهائي على الموديل والسعة،
+          وتظهر الدفعة الأولى والرصيد المتبقي وجدول الأقساط قبل أي عملية دفع.
         </p>
       </section>
 
@@ -321,14 +323,11 @@ const openFaq = ref(0)
           <a href="#plans">الباقات</a>
           <a href="#faq">الأسئلة الشائعة</a>
           <RouterLink to="/request-invitation">طلب الدعوات</RouterLink>
-          <a href="mailto:info@triva.com">اتصل بنا</a>
+          <a href="#contact">قنوات التواصل</a>
         </nav>
 
-        <div class="social-links">
-          <a href="#" aria-label="Facebook">f</a>
-          <a href="#" aria-label="X">𝕏</a>
-          <a href="#" aria-label="YouTube">▶</a>
-          <a href="#" aria-label="Instagram">◎</a>
+        <div class="social-links" aria-label="قنوات التواصل">
+          <span>سيتم الإعلان عن قنوات التواصل الرسمية قريباً</span>
         </div>
       </div>
 
