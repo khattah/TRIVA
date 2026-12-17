@@ -10,9 +10,15 @@ create table if not exists public.profiles (
   full_name text not null default '',
   phone text,
   role text not null default 'customer' check (role in ('customer', 'admin')),
+  terms_version text,
+  terms_accepted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists terms_version text,
+  add column if not exists terms_accepted_at timestamptz;
 
 create or replace function public.set_updated_at()
 returns trigger language plpgsql as $$
@@ -34,11 +40,13 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, full_name, phone)
+  insert into public.profiles (id, full_name, phone, terms_version, terms_accepted_at)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    nullif(new.raw_user_meta_data ->> 'phone', '')
+    nullif(new.raw_user_meta_data ->> 'phone', ''),
+    nullif(new.raw_user_meta_data ->> 'terms_version', ''),
+    nullif(new.raw_user_meta_data ->> 'terms_accepted_at', '')::timestamptz
   )
   on conflict (id) do nothing;
   return new;
