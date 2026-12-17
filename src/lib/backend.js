@@ -233,3 +233,71 @@ export async function createSalesOrderFromAcceptedRequest(requestId) {
     body: { p_request_id: requestId },
   })
 }
+
+
+export async function listAllSalesOrders() {
+  return restRequest('sales_orders?select=*&order=created_at.desc')
+}
+
+export async function listAllPaymentRecords() {
+  return restRequest('payment_records?select=*&order=created_at.desc')
+}
+
+export async function listAllInstallments() {
+  return restRequest('installment_schedule?select=*&order=due_date.asc')
+}
+
+export async function createPendingPaymentRecord({ orderId, amount, paymentType, method, reference }) {
+  return restRequest('payment_records?select=*', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: {
+      order_id: orderId,
+      amount_omr: amount,
+      payment_type: paymentType,
+      method,
+      provider_reference: reference || null,
+      status: 'pending',
+      received_at: new Date().toISOString(),
+    },
+  }).then(rows => rows?.[0] || null)
+}
+
+export async function verifyPaymentRecord(paymentId) {
+  const user = await getCurrentUser()
+  if (!user) throw new Error('Authentication required.')
+  const rows = await restRequest('payment_records?id=eq.' + encodeURIComponent(paymentId) + '&select=*', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: {
+      status: 'verified',
+      verified_at: new Date().toISOString(),
+      verified_by: user.id,
+    },
+  })
+  return rows?.[0] || null
+}
+
+export async function updateSalesOrderStatus(orderId, status) {
+  const rows = await restRequest('sales_orders?id=eq.' + encodeURIComponent(orderId) + '&select=*', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: { status },
+  })
+  return rows?.[0] || null
+}
+
+export async function createInstallmentRecord({ orderId, sequenceNumber, amount, dueDate }) {
+  const rows = await restRequest('installment_schedule?select=*', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: {
+      order_id: orderId,
+      sequence_number: sequenceNumber,
+      amount_omr: amount,
+      due_date: dueDate,
+      status: 'scheduled',
+    },
+  })
+  return rows?.[0] || null
+}
