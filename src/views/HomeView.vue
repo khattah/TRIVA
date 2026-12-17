@@ -323,6 +323,7 @@ const openFaq = ref(0)
           <a href="#plans">الباقات</a>
           <a href="#faq">الأسئلة الشائعة</a>
           <RouterLink to="/purchase-request">طلب عرض سعر</RouterLink>
+          <RouterLink to="/terms-privacy">الشروط والخصوصية</RouterLink>
           <a href="#contact">قنوات التواصل</a>
         </nav>
 
