@@ -1,7 +1,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
+
+const route = useRoute()
+const selectedPlan = typeof route.query.plan === 'string' ? route.query.plan : ''
+const selectedModel = typeof route.query.model === 'string' ? route.query.model : ''
 
 const fullName = ref('')
 const email = ref('')
@@ -36,7 +40,13 @@ function register() {
 
       <div class="register-card">
         <h2>إنشاء حساب جديد</h2>
+        <div v-if="selectedPlan && selectedModel" class="selected-plan-note">
+          الباقة المختارة: {{ selectedPlan }} — {{ selectedModel }}
+        </div>
         <p class="subtitle">أدخل بياناتك لإنشاء حسابك</p>
+        <p class="preview-note">
+          تنبيه: هذه نسخة معاينة. لن يتم إنشاء حساب فعلي أو حفظ البيانات حتى يتم ربط نظام الحسابات الآمن.
+        </p>
 
         <form @submit.prevent="register">
           <label for="name">الاسم الكامل</label>
@@ -174,6 +184,24 @@ function register() {
   line-height: 1.8;
 }
 
+.selected-plan-note {
+  margin: 15px 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #fff5e9;
+  color: #9a531f;
+  font-size: 13px;
+  font-weight: 800;
+}
+.preview-note {
+  margin: 12px 0 18px;
+  padding: 11px 13px;
+  border-right: 3px solid #e87924;
+  background: #fffaf4;
+  color: #765633;
+  font-size: 12px;
+  line-height: 1.8;
+}
 .register-card {
   background: white;
   padding: 35px;
