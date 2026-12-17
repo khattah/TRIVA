@@ -2,7 +2,7 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { isBackendConfigured, signUp } from '../lib/backend'
+import { isBackendConfigured, isLegalApproved, signUp } from '../lib/backend'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,6 +22,10 @@ const message = ref('')
 async function register() {
   error.value = ''
   message.value = ''
+  if (!isLegalApproved()) {
+    error.value = 'التسجيل العام مغلق مؤقتاً حتى اعتماد الشروط وسياسة الخصوصية والموافقة القانونية.'
+    return
+  }
   if (!isBackendConfigured()) {
     error.value = 'خدمة الحسابات غير مهيأة بعد. لم يتم إرسال أو حفظ بياناتك.'
     return
@@ -135,7 +139,7 @@ async function register() {
 
           <label class="terms">
             <input v-model="agreeTerms" type="checkbox" required />
-            أوافق على الشروط والأحكام وسياسة الخصوصية.
+            أوافق بعد الاطلاع على <RouterLink to="/terms-privacy" target="_blank">مسودة الشروط وسياسة الخصوصية</RouterLink>.
           </label>
 
           <button type="submit" class="register-button" :disabled="loading">
