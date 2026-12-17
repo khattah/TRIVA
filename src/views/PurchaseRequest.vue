@@ -5,13 +5,13 @@ import { createPurchaseRequest } from '../lib/backend'
 
 const router = useRouter()
 const route = useRoute()
-const validModels = ['iPhone 18', 'iPhone 18 Pro', 'iPhone 18 Pro Max']
+const validModels = ['iPhone 16', 'iPhone 16 Pro', 'iPhone 16 Pro Max']
 const validStorage = ['256', '512', '1024', '2048']
 const validColors = ['Light Blue', 'Black', 'Silver', 'Burgundy']
 const requestedModel = typeof route.query.model === 'string' ? route.query.model : ''
 const requestedStorage = typeof route.query.storage === 'string' ? route.query.storage : ''
 const requestedColor = typeof route.query.color === 'string' ? route.query.color : ''
-const model = ref(validModels.includes(requestedModel) ? requestedModel : 'iPhone 18 Pro Max')
+const model = ref(validModels.includes(requestedModel) ? requestedModel : 'iPhone 16 Pro Max')
 const storageGb = ref(validStorage.includes(requestedStorage) ? requestedStorage : '256')
 const color = ref(validColors.includes(requestedColor) ? requestedColor : 'Burgundy')
 const phone = ref('')
@@ -21,7 +21,7 @@ const error = ref('')
 const saved = ref(false)
 const requestNumber = ref('')
 
-const models = ['iPhone 18', 'iPhone 18 Pro', 'iPhone 18 Pro Max']
+const models = ['iPhone 16', 'iPhone 16 Pro', 'iPhone 16 Pro Max']
 const storageOptions = [
   { value: '256', label: '256 جيجابايت' },
   { value: '512', label: '512 جيجابايت' },
