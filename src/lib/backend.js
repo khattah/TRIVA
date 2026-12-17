@@ -321,3 +321,38 @@ export async function updateInstallmentProgress(installmentId, paidAmount, total
   })
   return rows?.[0] || null
 }
+
+
+export async function requestPasswordReset(email) {
+  requireConfig()
+  const redirectTo = window.location.origin + '/reset-password'
+  return authRequest('/recover?redirect_to=' + encodeURIComponent(redirectTo), {
+    email: email.trim(),
+  })
+}
+
+export async function updatePassword(newPassword) {
+  const session = await freshSession()
+  if (!session?.access_token) {
+    throw new Error('انتهت جلسة استعادة كلمة المرور. اطلب رابطاً جديداً.')
+  }
+  return authRequest('/user', { password: newPassword }, 'PUT', session.access_token)
+}
+
+export async function completeAuthCallback() {
+  if (typeof window === 'undefined' || !window.location.hash) return false
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const accessToken = params.get('access_token')
+  const refreshToken = params.get('refresh_token')
+  if (!accessToken || !refreshToken) return false
+
+  const expiresIn = Number(params.get('expires_in') || 3600)
+  storeSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    token_type: params.get('token_type') || 'bearer',
+    expires_in: expiresIn,
+  })
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
+  return true
+}
