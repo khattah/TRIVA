@@ -141,6 +141,10 @@ async function signIn() {
               </div>
             </div>
 
+            <RouterLink to="/forgot-password" class="forgot-link">
+              نسيت كلمة المرور؟
+            </RouterLink>
+
             <button type="submit" class="login-button" :disabled="loading">
               {{ loading ? 'جارٍ تسجيل الدخول…' : 'تسجيل الدخول' }}
               <span>←</span>
@@ -438,6 +442,7 @@ async function signIn() {
 .form-message.success { background: #edf8f1; color: #21613c; }
 .signup-prompt { margin-top: 15px; text-align: center; color: #768196; font-size: 12px; }
 .signup-prompt a { color: #a4864d; font-weight: 800; }
+.forgot-link { display: block; margin: -10px 0 15px; text-align: left; color: #a4864d; font-size: 12px; font-weight: 800; }
 
 .login-divider {
   display: flex;
