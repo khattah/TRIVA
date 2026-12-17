@@ -384,3 +384,107 @@ grant select, insert, update, delete on public.purchase_requests to authenticate
 grant select, insert, update, delete on public.sales_orders to authenticated;
 grant select, insert, update, delete on public.payment_records to authenticated;
 grant select, insert, update, delete on public.installment_schedule to authenticated;
+
+
+-- Prevent pending or verified collection records from exceeding the order total.
+-- The function is SECURITY DEFINER so the aggregate check sees all records for the order.
+create or replace function public.guard_payment_record_total()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  order_total numeric(12,3);
+  already_recorded numeric(12,3);
+begin
+  if new.payment_type = 'refund' or new.status in ('failed', 'refunded') then
+    return new;
+  end if;
+
+  select total_price_omr into order_total
+  from public.sales_orders
+  where id = new.order_id;
+
+  if order_total is null then
+    raise exception 'Sales order does not exist.';
+  end if;
+
+  select coalesce(sum(amount_omr), 0) into already_recorded
+  from public.payment_records
+  where order_id = new.order_id
+    and payment_type <> 'refund'
+    and status not in ('failed', 'refunded')
+    and (tg_op = 'INSERT' or id <> new.id);
+
+  if already_recorded + new.amount_omr > order_total then
+    raise exception 'Payment records cannot exceed the sales order total.';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists payment_records_guard_total on public.payment_records;
+create trigger payment_records_guard_total
+before insert or update on public.payment_records
+for each row execute function public.guard_payment_record_total();
+
+-- Create instalment entries through a single admin-only transaction and enforce
+-- that their combined scheduled total never exceeds the agreed order balance.
+create or replace function public.create_installment_for_order(
+  p_order_id uuid,
+  p_sequence_number integer,
+  p_amount_omr numeric,
+  p_due_date date
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  order_row public.sales_orders%rowtype;
+  already_scheduled numeric(12,3);
+  new_installment_id uuid;
+begin
+  if not public.is_triva_admin() then
+    raise exception 'Administrator permission required.';
+  end if;
+
+  if p_sequence_number is null or p_sequence_number < 1
+    or p_amount_omr is null or p_amount_omr <= 0
+    or p_due_date is null then
+    raise exception 'Invalid instalment details.';
+  end if;
+
+  select * into order_row
+  from public.sales_orders
+  where id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'Sales order does not exist.';
+  end if;
+
+  select coalesce(sum(amount_omr), 0) into already_scheduled
+  from public.installment_schedule
+  where order_id = p_order_id;
+
+  if already_scheduled + p_amount_omr > order_row.balance_omr then
+    raise exception 'The instalment schedule cannot exceed the agreed balance.';
+  end if;
+
+  insert into public.installment_schedule (
+    order_id, sequence_number, amount_omr, due_date, status
+  ) values (
+    p_order_id, p_sequence_number, p_amount_omr, p_due_date, 'scheduled'
+  )
+  returning id into new_installment_id;
+
+  return new_installment_id;
+end;
+$$;
+
+revoke all on function public.create_installment_for_order(uuid, integer, numeric, date) from public;
+grant execute on function public.create_installment_for_order(uuid, integer, numeric, date) to authenticated;
