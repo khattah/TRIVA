@@ -101,27 +101,26 @@ const conditions = [
           <span class="eyebrow">مثال توضيحي</span>
           <h2>كيف يتم سداد الأقساط؟</h2>
           <p>
-            الأرقام التالية افتراضية لغرض الشرح فقط،
-            ولا تمثل أسعاراً أو شروط دفع نهائية معتمدة من TRIVA.
+            لا تُعرض أرقام تقديرية. يجب توضيح السعر والدفعة الأولى والرصيد المتبقي وجدول الأقساط للعميل قبل قبول أي دفعة.
           </p>
         </div>
 
         <div class="example-card">
           <div class="example-row">
-            <span>السعر الافتراضي للمنتج</span>
-            <strong>1,200 ريال عُماني</strong>
+            <span>قيمة الجهاز</span>
+            <strong>حسب الموديل والسعة المختارة</strong>
           </div>
           <div class="example-row">
             <span>الدفعة الأولى</span>
-            <strong>300 ريال عُماني</strong>
+            <strong>تُحدد وتُعرض قبل الدفع</strong>
           </div>
           <div class="example-row">
-            <span>المبلغ المتبقي</span>
-            <strong>900 ريال عُماني</strong>
+            <span>الرصيد المتبقي</span>
+            <strong>قيمة الجهاز − الدفعة الأولى</strong>
           </div>
           <div class="example-row">
-            <span>القسط السنوي الافتراضي</span>
-            <strong>300 × 3 سنوات</strong>
+            <span>الأقساط</span>
+            <strong>وفق جدول السداد في الاتفاقية</strong>
           </div>
         </div>
       </section>
