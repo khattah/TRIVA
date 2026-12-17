@@ -4,20 +4,20 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 const member = ref({
-  name: 'اسم العضو',
-  number: 'TR-000001',
-  plan: 'Pro',
-  phone: 'iPhone Pro',
-  totalPrice: 1200,
-  initialPayment: 300,
-  remainingBalance: 900,
-  annualInstallment: 300,
+  name: 'اسم العضو بعد التسجيل',
+  number: 'يصدر بعد تفعيل الحساب',
+  plan: 'لم يتم اختيار باقة',
+  phone: 'لم يتم اختيار جهاز',
+  totalPrice: null,
+  initialPayment: null,
+  remainingBalance: null,
+  annualInstallment: null,
 })
 
 const invitations = ref({
   requested: false,
   total: 5,
-  sent: 0,
+  sent: null,
 })
 </script>
 
@@ -42,6 +42,10 @@ const invitations = ref({
         <span>رقم العضوية: {{ member.number }}</span>
       </section>
 
+      <div class="notice">
+        هذه لوحة معاينة فقط. ستظهر بيانات العضوية والمدفوعات والدعوات بعد ربط النظام بحسابات الأعضاء والتحقق من العمليات.
+      </div>
+
       <section class="dashboard-grid">
         <article class="dashboard-card">
           <h2>الباقة الحالية</h2>
@@ -51,20 +55,20 @@ const invitations = ref({
 
         <article class="dashboard-card">
           <h2>قيمة الجهاز</h2>
-          <p class="amount">{{ member.totalPrice.toLocaleString() }}</p>
+          <p class="amount">{{ member.totalPrice === null ? '—' : member.totalPrice.toLocaleString() }}</p>
           <span>السعر الإجمالي</span>
         </article>
 
         <article class="dashboard-card">
           <h2>الدفعة الأولى</h2>
-          <p class="amount">{{ member.initialPayment.toLocaleString() }}</p>
+          <p class="amount">{{ member.initialPayment === null ? '—' : member.initialPayment.toLocaleString() }}</p>
           <span>مبلغ الدفعة الأولية</span>
         </article>
 
         <article class="dashboard-card">
           <h2>المبلغ المتبقي</h2>
-          <p class="amount">{{ member.remainingBalance.toLocaleString() }}</p>
-          <span>القسط السنوي: {{ member.annualInstallment.toLocaleString() }}</span>
+          <p class="amount">{{ member.remainingBalance === null ? '—' : member.remainingBalance.toLocaleString() }}</p>
+          <span>القسط السنوي: {{ member.annualInstallment === null ? '—' : member.annualInstallment.toLocaleString() }}</span>
         </article>
       </section>
 
@@ -74,7 +78,7 @@ const invitations = ref({
 
         <div class="invitation-progress">
           <span>الدعوات المرسلة</span>
-          <strong>{{ invitations.sent }} / {{ invitations.total }}</strong>
+          <strong>{{ invitations.sent === null ? '—' : invitations.sent }} / {{ invitations.total }}</strong>
         </div>
 
         <button
@@ -86,8 +90,7 @@ const invitations = ref({
         </button>
 
         <p class="notice">
-          ستصبح خدمة طلب الدعوات متاحة بعد ربط النظام بالمدفوعات
-          والتحقق من تأكيد الدفعة الأولى.
+          خدمة الدعوات غير مفعّلة في نسخة المعاينة الحالية.
         </p>
       </section>
 
