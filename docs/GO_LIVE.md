@@ -39,7 +39,7 @@ The migration creates profiles, purchase requests, sales orders, payment records
 
 ## 3. Configure the first administrator
 
-After creating your own account through the website and confirming its email, run this SQL in Supabase SQL Editor, replacing the email with the administrator email you registered:
+Create or invite your administrator account from Supabase Dashboard → Authentication → Users, then confirm the email. The profile trigger creates a matching profile. Since public registration is intentionally gated until legal review, do not enable the public gate just to create an administrator. Then run this SQL in Supabase SQL Editor, replacing the email with the administrator email you created:
 
 ~~~sql
 update public.profiles
@@ -69,7 +69,7 @@ For local development, create .env.local from .env.example and enter the Supabas
 
 The public registration form checks both `VITE_LEGAL_APPROVED` and `VITE_TERMS_VERSION`. GitHub Pages builds with the values of GitHub Actions repository variables of the same names. The gate remains closed unless approval is exactly `true` and a non-empty approved version is supplied. Leave it unset or set it to `false` until a qualified lawyer has reviewed and approved the customer terms, privacy notice, consumer-credit/instalment disclosures, product warranty/returns terms, and marketing model in the target jurisdiction.
 
-The Terms & Privacy page in the application is only a draft checklist. It is not a final privacy policy or a substitute for legal advice.
+The Terms & Privacy page in the application is only a draft checklist. It is not a final privacy policy or a substitute for legal advice. Replace that draft with the approved text before setting the legal approval variable and terms version.
 
 Oman's Ministerial Decision 105/2021 prohibits network and pyramid marketing. Article 1 describes a method where a consumer invites other consumers to buy in return for a benefit to the first consumer, and Article 2 prohibits promotion through that method. TRIVA's former "invite five paying customers and receive a phone" mechanism therefore must not be re-enabled for Oman without written legal advice. The present build is for direct product sales only.
 
