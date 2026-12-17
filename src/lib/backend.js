@@ -258,7 +258,6 @@ export async function createPendingPaymentRecord({ orderId, amount, paymentType,
       method,
       provider_reference: reference || null,
       status: 'pending',
-      received_at: new Date().toISOString(),
     },
   }).then(rows => rows?.[0] || null)
 }
@@ -271,6 +270,7 @@ export async function verifyPaymentRecord(paymentId) {
     headers: { Prefer: 'return=representation' },
     body: {
       status: 'verified',
+      received_at: new Date().toISOString(),
       verified_at: new Date().toISOString(),
       verified_by: user.id,
     },
@@ -356,5 +356,8 @@ export async function completeAuthCallback() {
 
 
 export function isLegalApproved() {
+  const termsVersion = import.meta.env.VITE_TERMS_VERSION || ''
   return import.meta.env.VITE_LEGAL_APPROVED === 'true'
+    && termsVersion.trim().length > 0
+    && termsVersion !== 'unreleased'
 }
