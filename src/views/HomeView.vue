@@ -125,7 +125,7 @@ const openFaq = ref(0)
 
             <p>
               اختر جهاز iPhone 18 المناسب لك، وراجع الدفعة الأولى والأقساط،
-              ثم شارك دعواتك وفق شروط برنامج TRIVA.
+              ثم أرسل طلب الشراء وراجع عرض السعر قبل الموافقة.
             </p>
 
             <div class="hero-buttons">
@@ -322,7 +322,7 @@ const openFaq = ref(0)
           <RouterLink to="/sales-procedure" class="invitation-nav-link">آلية البيع</RouterLink>
           <a href="#plans">الباقات</a>
           <a href="#faq">الأسئلة الشائعة</a>
-          <RouterLink to="/request-invitation">طلب الدعوات</RouterLink>
+          <RouterLink to="/purchase-request">طلب عرض سعر</RouterLink>
           <a href="#contact">قنوات التواصل</a>
         </nav>
 
