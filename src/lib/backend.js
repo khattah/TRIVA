@@ -301,3 +301,23 @@ export async function createInstallmentRecord({ orderId, sequenceNumber, amount,
   })
   return rows?.[0] || null
 }
+
+
+export async function updateInstallmentProgress(installmentId, paidAmount, totalAmount) {
+  const amountPaid = Number(paidAmount)
+  const amountDue = Number(totalAmount)
+  if (!Number.isFinite(amountPaid) || amountPaid < 0 || amountPaid > amountDue) {
+    throw new Error('Invalid installment payment amount.')
+  }
+  const status = amountPaid === 0
+    ? 'scheduled'
+    : amountPaid === amountDue
+      ? 'paid'
+      : 'partially_paid'
+  const rows = await restRequest('installment_schedule?id=eq.' + encodeURIComponent(installmentId) + '&select=*', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: { paid_amount_omr: amountPaid, status },
+  })
+  return rows?.[0] || null
+}
