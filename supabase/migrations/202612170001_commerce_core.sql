@@ -260,3 +260,113 @@ grant select on public.installment_schedule to authenticated;
 
 -- Customers cannot write order, payment, instalment, or role records directly.
 -- Never expose a Supabase service-role key in the browser.
+
+
+-- Quote workflow. A customer can request formal contract preparation for a quote;
+-- this is not an acceptance of credit terms or authorization to collect money.
+create or replace function public.accept_purchase_quote(p_request_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.purchase_requests
+  set status = 'accepted'
+  where id = p_request_id
+    and user_id = auth.uid()
+    and status = 'quoted'
+    and quoted_price_omr is not null
+    and down_payment_omr is not null;
+
+  if not found then
+    raise exception 'Quote is unavailable or no longer eligible for this action.';
+  end if;
+end;
+$$;
+
+revoke all on function public.accept_purchase_quote(uuid) from public;
+grant execute on function public.accept_purchase_quote(uuid) to authenticated;
+
+-- An administrator converts a customer-approved quote into a draft sales order.
+-- Contract signature, payment collection and delivery remain separate steps.
+create or replace function public.create_sales_order_from_accepted_request(p_request_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  request_row public.purchase_requests%rowtype;
+  new_order_id uuid;
+  new_order_number text;
+  remaining_balance numeric(12,3);
+  schedule_count integer;
+  schedule_frequency text;
+begin
+  if not public.is_triva_admin() then
+    raise exception 'Administrator permission required.';
+  end if;
+
+  select * into request_row
+  from public.purchase_requests
+  where id = p_request_id and status = 'accepted'
+  for update;
+
+  if not found then
+    raise exception 'The customer has not requested formal contract preparation for this quote.';
+  end if;
+
+  if request_row.quoted_price_omr is null or request_row.down_payment_omr is null then
+    raise exception 'The quote is incomplete.';
+  end if;
+
+  if exists (
+    select 1 from public.sales_orders
+    where purchase_request_id = request_row.id
+  ) then
+    raise exception 'A sales order already exists for this request.';
+  end if;
+
+  remaining_balance := round(request_row.quoted_price_omr - request_row.down_payment_omr, 3);
+  schedule_count := coalesce(request_row.installment_count, 0);
+  schedule_frequency := request_row.installment_frequency;
+
+  if remaining_balance = 0 then
+    schedule_count := 0;
+    schedule_frequency := null;
+  elsif schedule_count <= 0 or schedule_frequency is null then
+    raise exception 'A valid reviewed repayment schedule is required for a remaining balance.';
+  end if;
+
+  new_order_number := 'TRV-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
+
+  insert into public.sales_orders (
+    order_number, user_id, purchase_request_id, model, storage_gb, color,
+    currency, total_price_omr, down_payment_omr, balance_omr,
+    installment_count, installment_frequency, status, terms_version
+  ) values (
+    new_order_number, request_row.user_id, request_row.id,
+    request_row.requested_model, request_row.storage_gb, request_row.color,
+    'OMR', request_row.quoted_price_omr, request_row.down_payment_omr,
+    remaining_balance, schedule_count, schedule_frequency,
+    'awaiting_contract', null
+  )
+  returning id into new_order_id;
+
+  update public.purchase_requests
+  set status = 'converted'
+  where id = request_row.id;
+
+  return new_order_id;
+end;
+$$;
+
+revoke all on function public.create_sales_order_from_accepted_request(uuid) from public;
+grant execute on function public.create_sales_order_from_accepted_request(uuid) to authenticated;
+
+-- RLS policies still restrict writes; these grants only make the admin policies usable.
+grant select, insert, update, delete on public.purchase_requests to authenticated;
+grant select, insert, update, delete on public.sales_orders to authenticated;
+grant select, insert, update, delete on public.payment_records to authenticated;
+grant select, insert, update, delete on public.installment_schedule to authenticated;
