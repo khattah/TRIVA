@@ -1,12 +1,19 @@
 <script setup>
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRouter, useRoute } from 'vue-router'
 import { createPurchaseRequest } from '../lib/backend'
 
 const router = useRouter()
-const model = ref('iPhone 18 Pro Max')
-const storageGb = ref('256')
-const color = ref('Burgundy')
+const route = useRoute()
+const validModels = ['iPhone 18', 'iPhone 18 Pro', 'iPhone 18 Pro Max']
+const validStorage = ['256', '512', '1024', '2048']
+const validColors = ['Light Blue', 'Black', 'Silver', 'Burgundy']
+const requestedModel = typeof route.query.model === 'string' ? route.query.model : ''
+const requestedStorage = typeof route.query.storage === 'string' ? route.query.storage : ''
+const requestedColor = typeof route.query.color === 'string' ? route.query.color : ''
+const model = ref(validModels.includes(requestedModel) ? requestedModel : 'iPhone 18 Pro Max')
+const storageGb = ref(validStorage.includes(requestedStorage) ? requestedStorage : '256')
+const color = ref(validColors.includes(requestedColor) ? requestedColor : 'Burgundy')
 const phone = ref('')
 const note = ref('')
 const loading = ref(false)
