@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 const models = [
-  { id: 'standard', name: 'iPhone 18', arabic: 'آيفون 18' },
-  { id: 'pro', name: 'iPhone 18 Pro', arabic: 'آيفون 18 برو' },
-  { id: 'max', name: 'iPhone 18 Pro Max', arabic: 'آيفون 18 برو ماكس' },
+  { id: 'standard', name: 'iPhone 16', arabic: 'آيفون 16' },
+  { id: 'pro', name: 'iPhone 16 Pro', arabic: 'آيفون 16 برو' },
+  { id: 'max', name: 'iPhone 16 Pro Max', arabic: 'آيفون 16 برو ماكس' },
 ]
 
 const colors = [
@@ -44,7 +44,7 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
   <section id="iphone-catalog" class="iphone-catalog" dir="rtl" aria-labelledby="iphone-catalog-title">
     <div class="catalog-heading">
       <span class="catalog-eyebrow">كتالوج الأجهزة</span>
-      <h2 id="iphone-catalog-title">اختر جهاز iPhone 18 ومواصفاته</h2>
+      <h2 id="iphone-catalog-title">اختر جهاز iPhone 16 ومواصفاته</h2>
       <p>اختر الموديل واللون والسعة لمراجعة الأسعار المتوفرة لدينا.</p>
     </div>
 
@@ -161,7 +161,7 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
 
           <div v-else class="missing-price">
             <strong>
-              {{ selectedModel === 'pro' ? 'أسعار iPhone 18 Pro غير متوفرة بعد.' : 'أسعار iPhone 18 غير متوفرة بعد.' }}
+              {{ selectedModel === 'pro' ? 'أسعار iPhone 16 Pro غير متوفرة بعد.' : 'أسعار iPhone 16 غير متوفرة بعد.' }}
             </strong>
             <p>
               يمكنك اختيار اللون والسعة. لم نستلم جدول الأسعار المعتمد لهذا الموديل،
