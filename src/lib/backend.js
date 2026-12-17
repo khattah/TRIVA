@@ -218,3 +218,18 @@ export async function updatePurchaseRequestStatus(requestId, status) {
   })
   return rows?.[0] || null
 }
+
+
+export async function acceptPurchaseQuote(requestId) {
+  return restRequest('rpc/accept_purchase_quote', {
+    method: 'POST',
+    body: { p_request_id: requestId },
+  })
+}
+
+export async function createSalesOrderFromAcceptedRequest(requestId) {
+  return restRequest('rpc/create_sales_order_from_accepted_request', {
+    method: 'POST',
+    body: { p_request_id: requestId },
+  })
+}
