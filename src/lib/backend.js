@@ -356,3 +356,8 @@ export async function completeAuthCallback() {
   window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
   return true
 }
+
+
+export function isLegalApproved() {
+  return import.meta.env.VITE_LEGAL_APPROVED === 'true'
+}
