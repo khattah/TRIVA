@@ -15,6 +15,7 @@ const phone = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const agreeTerms = ref(false)
+const registrationOpen = isLegalApproved()
 const loading = ref(false)
 const error = ref('')
 const message = ref('')
@@ -83,6 +84,9 @@ async function register() {
         <p class="preview-note">
           سيُنشأ حسابك باستخدام خدمة المصادقة الآمنة. قد يُطلب منك تأكيد بريدك الإلكتروني قبل تسجيل الدخول.
         </p>
+        <p v-if="!registrationOpen" class="preview-note closed-note" role="status">
+          التسجيل العام غير مفتوح حالياً. يجب اعتماد الشروط وسياسة الخصوصية وإعداد قاعدة البيانات أولاً.
+        </p>
 
         <form @submit.prevent="register">
           <label for="name">الاسم الكامل</label>
@@ -142,8 +146,8 @@ async function register() {
             أوافق بعد الاطلاع على <RouterLink to="/terms-privacy" target="_blank">مسودة الشروط وسياسة الخصوصية</RouterLink>.
           </label>
 
-          <button type="submit" class="register-button" :disabled="loading">
-            {{ loading ? 'جارٍ إنشاء الحساب…' : 'إنشاء حساب' }}
+          <button type="submit" class="register-button" :disabled="loading || !registrationOpen">
+            {{ loading ? 'جارٍ إنشاء الحساب…' : registrationOpen ? 'إنشاء حساب' : 'التسجيل غير متاح حالياً' }}
           </button>
           <p v-if="error" class="form-message error" role="alert">{{ error }}</p>
           <p v-if="message" class="form-message success" role="status">{{ message }}</p>
@@ -240,6 +244,7 @@ async function register() {
   font-size: 12px;
   line-height: 1.8;
 }
+.closed-note { border-right-color: #b7791f; background: #fff4dd; color: #80551a; }
 .register-card {
   background: white;
   padding: 35px;
