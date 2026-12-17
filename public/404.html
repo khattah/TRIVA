@@ -1,22 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Redirecting…</title>
+    <title>جاري فتح TRIVA</title>
     <script>
+      // Preserve Vue Router paths when GitHub Pages serves its 404 page.
       (function () {
         const destination =
           window.location.pathname +
           window.location.search +
           window.location.hash
-        window.location.replace(
-          '/?trivaPath=' + encodeURIComponent(destination)
-        )
+
+        try {
+          sessionStorage.setItem('triva-spa-redirect', destination)
+        } catch {
+          // The home page will still load if session storage is unavailable.
+        }
+
+        window.location.replace('/')
       })()
     </script>
   </head>
   <body>
-    <p>Redirecting to TRIVA…</p>
+    <p>جاري تحويلك إلى TRIVA…</p>
   </body>
 </html>
