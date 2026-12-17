@@ -1,10 +1,10 @@
 # TRIVA
 
-TRIVA is a Vue 3 storefront for iPhone 18 product discovery, purchase quote requests, customer accounts and sales administration.
+TRIVA is a Vue 3 storefront for iPhone 16 product discovery, purchase quote requests, customer accounts and sales administration.
 
 ## Current application
 
-- Public iPhone 18 catalogue and subscription-tier presentation.
+- Public iPhone 16 catalogue and subscription-tier presentation.
 - Customer registration and sign-in using Supabase Auth.
 - Customer quote requests and a private customer dashboard.
 - Administrator quote management, draft sales-order creation, payment verification ledger and instalment schedule.
