@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const models = [
   { id: 'standard', name: 'iPhone 18', arabic: 'آيفون 18' },
@@ -8,10 +9,10 @@ const models = [
 ]
 
 const colors = [
-  { id: 'blue', name: 'أزرق فاتح', hex: '#8db9e9' },
-  { id: 'black', name: 'أسود', hex: '#24262b' },
-  { id: 'silver', name: 'فضي', hex: '#d8dde2' },
-  { id: 'burgundy', name: 'عنابي', hex: '#64283d' },
+  { id: 'blue', name: 'أزرق فاتح', value: 'Light Blue', hex: '#8db9e9' },
+  { id: 'black', name: 'أسود', value: 'Black', hex: '#24262b' },
+  { id: 'silver', name: 'فضي', value: 'Silver', hex: '#d8dde2' },
+  { id: 'burgundy', name: 'عنابي', value: 'Burgundy', hex: '#64283d' },
 ]
 
 const priceList = {
@@ -168,6 +169,20 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
             </p>
           </div>
 
+          <RouterLink
+            class="quote-button"
+            :to="{
+              name: 'PurchaseRequest',
+              query: {
+                model: activeModel.name,
+                storage: selectedStorage,
+                color: colors.find((item) => item.id === selectedColor)?.value || 'Burgundy'
+              }
+            }"
+          >
+            اطلب عرض سعر لهذا الجهاز
+          </RouterLink>
+
           <p class="source-note">
             ملاحظة: الأسعار والمواصفات المعروضة هنا من الصور والمعلومات التي زودتنا بها، ولم يتم التحقق منها بشكل مستقل لدى الوكيل.
           </p>
@@ -290,6 +305,11 @@ const formatPrice = (amount) => amount.toLocaleString('en-OM', {
   border-radius: 12px; background: #fffaf0; color: #735421; line-height: 1.9;
 }
 .missing-price p { margin-top: 5px; font-size: 12px; }
+.quote-button {
+  display: block; margin-top: 18px; padding: 13px 18px; border-radius: 10px;
+  background: #d7a54a; color: #111c35; text-align: center; font-weight: 900;
+}
+.quote-button:hover { background: #c18d31; }
 .source-note { border-top: 1px solid #edf0f4; padding-top: 12px; }
 @media (max-width: 760px) {
   .iphone-catalog { padding: 45px 4%; }
